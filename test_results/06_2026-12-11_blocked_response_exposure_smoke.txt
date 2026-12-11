@@ -1,0 +1,88 @@
+TEST:     Blocked smoke test: response matrix AND exposure in 4 pixel blocks
+DATE:     2026-12-11
+STATUS:   PASS
+
+PURPOSE
+  Follow-up to record 04. There the exposure (364 s) stayed in the final
+  deconvolution job and became its largest serial step. Here each block
+  job also integrates the exposure of its own pixels
+  (build_exposure_block) and saves it next to its matrix block; the final
+  job assembles both and passes the exposure in through exposure_map=.
+  Checks the result is unchanged and measures the new timings.
+
+SETUP
+  Same as records 02/04: NSIDE 16 (3072 pixels), 50,000 events
+  (509-513 keV, >= 1 cm DistanceSelector), 20 RL iterations, no background,
+  Earth occultation on, cache off. 4 blocks of 768 pixels, 4 threads each.
+
+CODE
+  NicoFork  add-unbinned-interface @ 5606e90 + uncommitted block code
+  (build_response_block, build_exposure_block, _integrate_exposure; tests
+  in record 05).
+  cosipy_analysis  runDeconvo @ 68ef5f0 + uncommitted: block stage saves
+  block_NNNN_of_NNNN.exposure.npy; full stage assembles it before the
+  interface; summary field exposure_from_blocks; compare_thread_runs.py
+  also compares exposure_map.h5.
+
+JOBS
+  139071919_[0-3]  smoke_resp_b4    cpu, 4 cpus, 64G, 4 h each
+  139071920        smoke_deconv_b4  cpu, 4 cpus, 64G, 2 h, afterok on the array
+                   node cpu155, elapsed 00:01:14, peak 14.5 GB, CPU eff 25%
+
+  block rows        node    IRF load  response (interp)  exposure (interp)  task total  peak mem
+  0     0:768       cpu155  27.4 s    62.7 s (49.5)      36.7 s (6.1)       148.3 s     14.5 GB
+  1     768:1536    cpu116  41.5 s    94.0 s (78.0)      50.6 s (8.8)       209.7 s     14.6 GB
+  2     1536:2304   cpu116  40.9 s    92.8 s (76.7)      54.9 s (8.6)       212.0 s     14.6 GB
+  3     2304:3072   cpu155  26.7 s    63.0 s (49.6)      36.6 s (6.2)       147.3 s     n/a
+
+COMMAND
+  cd cosipy_analysis && SMOKE=1 N_BLOCKS=4 pegasus/submit_blocked_run.sh
+
+RESULT
+  Final job: exposure_from_blocks = true, assembly 1.9 s, exposure 0 s
+  (was 364 s in record 04), deconv 1.7 s, total 52.6 s (was 461 s).
+  Log-likelihood monotonically non-decreasing: OK. Nonzero fraction 0.690.
+  Wall clock from submission to results: about 5 minutes (blocks ran
+  in parallel, slowest 212 s, then the 74 s final job).
+
+  compare_thread_runs.py output (direct 4 threads = record 02, old blocked
+  run = record 04, this run). The huge "x" under exposure is only
+  226 s / ~0 s:
+    threads host             job     IRF load      x    interface      x  resp matrix      x     exposure      x       deconv      x        total      x
+    ----------------------------------------------------------------------------------------------------------------------------------------------------
+          4 cpu150     139071264         38.0   1.00          0.5   1.00        423.9   1.00        226.4   1.00          2.8   1.00        743.4   1.00
+          4 cpu116     139071331         55.6   0.68          0.5   1.01            -      -        364.1   0.62          5.8   0.48        461.4   1.61
+          4 cpu155     139071920         26.9   1.41          0.2   1.95            -      -          0.0 2976351.36          1.7   1.65         52.6  14.14
+    
+    speedups are against the 4-thread run (ns16_e509-513_E511_n50000_t4_j139071264)
+    
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139071331: log-likelihoods, max rel diff 0
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139071331: final map (iteration 20), max |diff| / peak 0
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139071331: exposure map (built), max |diff| / peak 0
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139071920: log-likelihoods, max rel diff 0
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139071920: final map (iteration 20), max |diff| / peak 0
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139071920: exposure map (blocks), max |diff| / peak 0
+    
+    all checks passed
+
+NOTES
+  Blocked response AND blocked exposure are bit-identical to the direct
+  run (max diff 0 for log-likelihoods, final map and exposure map). The
+  unit tests allow 1e-12 for the exposure; in practice it was exact.
+  The exposure per block is 37-55 s, only ~16% inside the IRF
+  interpolation: most of it is the per-pixel visibility (occultation)
+  loop, which is serial Python.
+  Node speed again differs: cpu116 ~1.5x slower than cpu155 for the
+  same work.
+  sacct -X again lists the last array task (139071919_3) as PENDING with
+  no node after it finished; its block files and JSON exist (cpu155) and
+  the afterok dependency released, as in record 04.
+  Pre-existing log lines, also in records 02/04: "CondaError: Run 'conda
+  init' before 'conda deactivate'" and one RuntimeWarning (invalid value
+  in divide).
+
+FILES
+  $COSI_BASE/cosipy_analysis/test_results/logs/smoke_resp_b4_139071919_[0-3].out, smoke_deconv_b4_139071920.out
+  $COSI_BASE/results/ns16_e509-513_E511_n50000_t4_b4_j139071920/
+  $COSI_BASE/cache/response/response_ns16_e509-513_E511_n50000.blocks/
+    (block_*.npy, block_*.exposure.npy, block_*.json)

@@ -1,0 +1,67 @@
+TEST:     Thread smoke test: 1 vs 4 IRF interpolation threads
+DATE:     2026-12-11
+STATUS:   PASS
+
+PURPOSE
+  First end-to-end run of the unbinned 511 keV deconvolution on Pegasus,
+  small enough for shared nodes. Measures where the time goes (IRF load,
+  response matrix, exposure, RL iterations) and checks that the nthreads
+  thread pool in IRFRelativeHistUnpolarized._parallel_interp gives the same
+  answer as 1 thread.
+
+SETUP
+  NSIDE 16 (3072 pixels), 50,000 events (subsample of 115,984 passing
+  509-513 keV + >= 1 cm DistanceSelector), 20 RL iterations, no background,
+  Earth occultation on, response cache off (COSI_CACHE=0).
+
+CODE
+  NicoFork  add-unbinned-interface @ 5606e90 (unmodified for this run)
+  cosipy_analysis  runDeconvo @ 68ef5f0 + uncommitted env overrides, timers,
+  pegasus/ scripts
+
+JOBS
+  139071263  smoke_t1  cpu, 1 cpu, 64G, 2 h  node cpu125
+             Elapsed 00:51:55, peak 21.6 GB, CPU efficiency 97%
+  139071264  smoke_t4  cpu, 4 cpus, 64G, 2 h  node cpu150
+             Elapsed 00:13:54, peak 17.2 GB, CPU efficiency 71%
+
+COMMAND
+  cd cosipy_analysis && SMOKE=1 pegasus/submit_thread_sweep.sh, threads 1 and 4,
+  64G on shared nodes. (Resubmission: the first whole-node attempts,
+  139070963/4, were estimated to start a week later and were cancelled.)
+
+RESULT  (seconds; interp = time inside the IRF interpolation)
+  1 thread : IRF load 66, response matrix 1826 (interp 1745, 96%),
+             exposure 1035 (interp 174), deconv 23, total 3020
+  4 threads: IRF load 38, response matrix 424 (interp 356, 84%),
+             exposure 226 (interp 31), deconv 2.8, total 743  (4.06x)
+  Response matrix 69% nonzero (68.8% above 1e-6 of max); expected total
+  counts 49,917 vs 50,000 events.
+
+  compare_thread_runs.py output (re-run 2026-12-11, now also checks the
+  exposure map):
+    threads host             job     IRF load      x    interface      x  resp matrix      x     exposure      x       deconv      x        total      x
+    ----------------------------------------------------------------------------------------------------------------------------------------------------
+          1 cpu125     139071263         66.2   1.00          0.7   1.00      1,825.9   1.00      1,035.1   1.00         23.2   1.00      3,019.7   1.00
+          4 cpu150     139071264         38.0   1.74          0.5   1.41        423.9   4.31        226.4   4.57          2.8   8.20        743.4   4.06
+    
+    speedups are against the 1-thread run (ns16_e509-513_E511_n50000_t1_j139071263)
+    
+    PASS  ns16_e509-513_E511_n50000_t4_j139071264: log-likelihoods, max rel diff 1.3e-16
+    PASS  ns16_e509-513_E511_n50000_t4_j139071264: final map (iteration 20), max |diff| / peak 2.08e-14
+    PASS  ns16_e509-513_E511_n50000_t4_j139071264: exposure map (built), max |diff| / peak 5.25e-15
+    
+    all checks passed
+
+NOTES
+  The two jobs ran on different shared nodes, which differ up to ~2x in
+  speed (see record 04), so the 4.06x is not a clean scaling number.
+  The exposure is mostly outside the interpolation (174 of 1035 s), so
+  threads help it less directly.
+  The run_deconvolution.py copy saved inside these results folders is the
+  later-edited version, not byte-identical to what ran.
+
+FILES
+  $COSI_BASE/cosipy_analysis/test_results/logs/smoke_t1_139071263.out, smoke_t4_139071264.out
+  $COSI_BASE/results/ns16_e509-513_E511_n50000_t1_j139071263/
+  $COSI_BASE/results/ns16_e509-513_E511_n50000_t4_j139071264/

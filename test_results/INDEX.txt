@@ -1,0 +1,17 @@
+Test records for the COSI unbinned 511 keV deconvolution on Pegasus.
+One .txt per test in this folder; each has TEST / PURPOSE / SETUP / CODE /
+JOBS / COMMAND / RESULT / NOTES / FILES sections.
+  logs/  Slurm and pytest output of every test (job scripts write here)
+  runs/  summary.json + iterations.json of every deconvolution run (the maps
+         and plots stay in $COSI_BASE/results/, which is not in git)
+  data/  extra material referenced by the records (block JSONs, patches)
+This folder is in the cosipy_analysis repo: commit it so it survives the
+30-day scratch purge.
+
+#   date        status  test                                              jobs
+01  2026-12-11  PASS    Setup check (data, IRF md5/shapes, import, tests) 139070803
+02  2026-12-11  PASS    Thread smoke: 1 vs 4 threads, NSIDE 16, 50k ev    139071263, 139071264
+03  2026-12-11  PASS    Interface tests after response blocks (35 passed) 139071326
+04  2026-12-11  PASS    Blocked response smoke, 4 blocks (exact match)    139071330, 139071331
+05  2026-12-11  PASS    Interface tests after exposure blocks (42 passed) 139071917
+06  2026-12-11  PASS    Blocked response+exposure smoke (exact; 461->53 s) 139071919, 139071920

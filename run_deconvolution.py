@@ -38,6 +38,16 @@ In the background, keeping the warning and error colours in the log
 
     FORCE_COLOR=1 COLUMNS=160 nohup python run_deconvolution.py > deconvolution.log 2>&1 &
     tail -f deconvolution.log        # or less -R deconvolution.log
+
+A few settings can be overridden from the environment, for cluster runs
+(see pegasus/).  Unset or empty means the constant below, unchanged:
+COSI_DATA_DIR, COSI_IRF_PATH, COSI_CACHE_DIR, COSI_RESULTS_ROOT, COSI_NSIDE,
+COSI_N_EVENTS, COSI_CACHE (0/1), COSI_MAX_RESPONSE_GB, COSI_ITERATIONS
+(overrides the parfile's iteration_max), COSI_NTHREADS (the IRF's
+interpolation thread pool; default SLURM_CPUS_PER_TASK, else 1) and
+COSI_RUN_TAG (appended to the results directory only, not the cache key),
+and COSI_STAGE / COSI_N_BLOCKS / COSI_BLOCK_INDEX for building the response
+matrix and the exposure in blocks of pixels as separate jobs (see STAGE below).
 """
 
 import os
@@ -46,6 +56,7 @@ import sys
 import json
 import time
 import shutil
+import socket
 import logging
 from pathlib import Path
 from datetime import datetime, timezone
@@ -58,9 +69,29 @@ from astropy.time import Time
 # ===========================================================================
 # Configuration
 # ===========================================================================
+
+def _env(name, default, cast=str):
+    """``cast(os.environ[name])``, or ``default`` when it is unset or empty."""
+
+    value = os.environ.get(name, "")
+    return default if value == "" else cast(value)
+
+
+def _bool(value):
+    """0/1 (also false/true, no/yes) from an environment variable."""
+
+    lowered = value.strip().lower()
+    if lowered in ("1", "true", "yes", "on"):
+        return True
+    if lowered in ("0", "false", "no", "off"):
+        return False
+    raise ValueError(f"not a boolean: {value!r}")
+
+
 # expanduser: Python does not expand "~" the way the shell does, so a path
 # left as "~/..." is a literal directory name that nothing matches.
-data_dir = os.path.expanduser("~/software/testData")
+data_dir = _env("COSI_DATA_DIR", os.path.expanduser("~/software/testData"),
+                os.path.expanduser)
 FITS_PATHS = [
     # Combined sky + background: would double-count every source below.
     #data_dir + "/sources/dc4_mock_dataset_3months_unbinned_data_filtered_with_SAAcut_time_ordered.fits.gz",
@@ -122,7 +153,9 @@ FITS_PATHS = [
     #data_dir + "/sources/crab_standard_3months_unbinned_data_filtered_with_SAAcut.fits.gz",
 ]
 
-IRF_PATH = data_dir + "/response/ResponseContinuum.area.relative.nonsparse.h5"
+IRF_PATH = _env("COSI_IRF_PATH",
+                data_dir + "/response/ResponseContinuum.area.relative.nonsparse.h5",
+                os.path.expanduser)
 SC_PATH  = data_dir + "/orientation/DC4_final_530km_3_month_with_slew_1sbins_GalacticEarth_SAA.fits"
 PARFILE  = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                         "imagedeconvolution_parfile.yml")
@@ -135,7 +168,7 @@ E_MAX_KEV = 513.0            # it narrow around the line
 # [E_MIN_KEV, E_MAX_KEV].
 LINE_ENERGY_KEV = 511.0
 
-NSIDE     = 32               # 4 -> 192 pix, 8 -> 768 pix, 16 -> 3072 pix
+NSIDE     = _env("COSI_NSIDE", 32, int)  # 4 -> 192 pix, 8 -> 768 pix, 16 -> 3072 pix
 
 # False treats the whole sky as visible at all times, in both the response
 # matrix and the exposure, to see how much occultation changes a result.
@@ -148,7 +181,32 @@ EARTH_OCCULTATION = True
 # batching does not change the result.
 EXPOSURE_PHOTONS_PER_CALL = 2_000_000
 
-N_EVENTS  = None               # None = every event that survives the energy cut
+N_EVENTS  = _env("COSI_N_EVENTS", None, int)  # None = every event that survives the energy cut
+
+# Threads for the IRF's interpolation pool (IRFRelativeHistUnpolarized
+# nthreads).  Under Slurm, default to the CPUs the job was given.
+NTHREADS  = _env("COSI_NTHREADS", _env("SLURM_CPUS_PER_TASK", 1, int), int)
+
+# Overrides the parfile's deconvolution:parameter:iteration_max; None keeps it.
+ITERATIONS = _env("COSI_ITERATIONS", None, int)
+
+# Appended to the results directory (not the cache key), so runs that share a
+# response matrix -- a thread sweep -- do not overwrite each other.
+RUN_TAG   = _env("COSI_RUN_TAG", "")
+
+# Building the response matrix in blocks of pixel rows, as separate jobs (a
+# Slurm job array -- see pegasus/submit_blocked_run.sh).  Rows are
+# independent, so the assembled matrix is exactly the one built in one go.
+#   COSI_STAGE=block  build block COSI_BLOCK_INDEX (default
+#                     SLURM_ARRAY_TASK_ID) of COSI_N_BLOCKS, and the same
+#                     pixels' exposure, save them under
+#                     CACHE_DIR/response_<key>.blocks/, and stop.
+#   COSI_STAGE unset  the normal run.  With COSI_N_BLOCKS set, the response
+#                     matrix is assembled from those blocks instead of being
+#                     built, and the run stops if any block is missing.
+STAGE       = _env("COSI_STAGE", "full")
+N_BLOCKS    = _env("COSI_N_BLOCKS", None, int)
+BLOCK_INDEX = _env("COSI_BLOCK_INDEX", _env("SLURM_ARRAY_TASK_ID", None, int), int)
 
 # --- Background --------------------------------------------------------
 # One of:
@@ -262,7 +320,7 @@ INJECT_PATHS = [
 # toward RSS; they are clean and the OS drops them under pressure.)
 INJECT_CHUNK_ROWS = 1_000_000
 
-CACHE     = True              # reuse the response matrix across runs
+CACHE     = _env("COSI_CACHE", True, _bool)  # reuse the response matrix across runs
 
 def run_key(nevents, n_background):
     """The identity of a run: what its response matrix is valid for.
@@ -291,16 +349,112 @@ def run_key(nevents, n_background):
     return key
 
 
+def block_rows(npix, n_blocks, index):
+    """Pixel rows ``[start, stop)`` of block ``index`` of ``n_blocks``.
+
+    The same split as ``np.array_split``: block sizes differ by at most one.
+    """
+
+    size, extra = divmod(npix, n_blocks)
+    start = index * size + min(index, extra)
+    return start, start + size + (1 if index < extra else 0)
+
+
+def block_path(key, n_blocks, index, suffix):
+    """``CACHE_DIR/response_<key>.blocks/block_<index>_of_<n_blocks><suffix>``."""
+
+    return os.path.join(CACHE_DIR, f"response_{key}.blocks",
+                        f"block_{index:04d}_of_{n_blocks:04d}{suffix}")
+
+
+def save_block(key, n_blocks, index, block, exposure, info):
+    """Write a block, its exposure slice and its JSON record, each via a rename.
+
+    A task killed mid-write leaves only a ``.tmp`` file behind, never a
+    truncated block that the assembly would take for a finished one.  The
+    exposure goes first: the matrix block is what marks a block as done.
+    """
+
+    path = block_path(key, n_blocks, index, ".npy")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+
+    for final, write in ((block_path(key, n_blocks, index, ".exposure.npy"),
+                          lambda f: np.save(f, exposure)),
+                         (path, lambda f: np.save(f, block)),
+                         (block_path(key, n_blocks, index, ".json"),
+                          lambda f: f.write(json.dumps(info, indent=2).encode()))):
+        tmp = final + ".tmp"
+        with open(tmp, "wb") as f:
+            write(f)
+        os.replace(tmp, final)
+
+    return path
+
+
+def assemble_blocks(key, n_blocks, npix, n_events):
+    """The full response matrix and exposure from ``n_blocks`` saved blocks.
+
+    Returns the matrix, the per-pixel exposure (cm^2 s sr over the whole
+    history, before ``event_fraction``) and the blocks' JSON records, in
+    block order.  The exposure is None if any block was saved without one
+    (blocks from before the exposure was blocked).  Stops the run, listing
+    what is missing, if any matrix block is absent.
+    """
+
+    missing = [i for i in range(n_blocks)
+               if not os.path.exists(block_path(key, n_blocks, i, ".npy"))]
+    if missing:
+        raise SystemExit(
+            f"{len(missing)} of {n_blocks} response blocks missing for {key} "
+            f"(block indices {missing[:20]}{' ...' if len(missing) > 20 else ''}) "
+            f"in {os.path.dirname(block_path(key, n_blocks, 0, ''))}")
+
+    matrix = np.empty((npix, n_events), dtype=float)
+    exposure = np.empty(npix, dtype=float)
+    have_exposure = True
+    records = []
+
+    for i in range(n_blocks):
+        start, stop = block_rows(npix, n_blocks, i)
+        block = np.load(block_path(key, n_blocks, i, ".npy"), mmap_mode="r")
+        if block.shape != (stop - start, n_events):
+            raise SystemExit(
+                f"Response block {i} of {n_blocks} has shape {block.shape}, "
+                f"expected {(stop - start, n_events)} -- it was built for a "
+                "different event list or block split.")
+        matrix[start:stop] = block
+        del block
+
+        exposure_path = block_path(key, n_blocks, i, ".exposure.npy")
+        if have_exposure and os.path.exists(exposure_path):
+            part = np.load(exposure_path)
+            if part.shape != (stop - start,):
+                raise SystemExit(
+                    f"Exposure block {i} of {n_blocks} has shape {part.shape}, "
+                    f"expected {(stop - start,)}.")
+            exposure[start:stop] = part
+        else:
+            have_exposure = False
+
+        record_path = block_path(key, n_blocks, i, ".json")
+        if os.path.exists(record_path):
+            with open(record_path) as f:
+                records.append(json.load(f))
+
+    return matrix, (exposure if have_exposure else None), records
+
+
 # Refuse to build a response matrix bigger than this, rather than finding
 # out by being OOM-killed an hour in.  It is npix * nevents * 8 bytes, and
 # the deconvolution needs room for the IRF and the event list on top, so
 # leave headroom below the machine's RAM.  None disables the check.
-MAX_RESPONSE_GB = 29.0
+MAX_RESPONSE_GB = _env("COSI_MAX_RESPONSE_GB", 29.0, float)
 
 # Cached response matrices go in the shared cache directory rather than
 # OUT_DIR, so a results directory holds only the run's own output and stays
 # comparable to one written by run_deconvolution.py.  They are ~1.5 GB each.
-CACHE_DIR = os.path.expanduser("~/software/jar of pickles")
+CACHE_DIR = _env("COSI_CACHE_DIR", os.path.expanduser("~/software/jar of pickles"),
+                 os.path.expanduser)
 
 # Each run writes to <RESULTS_ROOT>/<key>, where the key is the same one
 # the response matrix is cached under (see run_key).  Keying the directory
@@ -309,8 +463,9 @@ CACHE_DIR = os.path.expanduser("~/software/jar of pickles")
 # are the same run.  A fixed directory does not have that property -- a
 # 50-iteration run dropped into one holding 125 files leaves the last 75
 # behind, and nothing downstream can tell they are from something else.
-RESULTS_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                            "results")
+RESULTS_ROOT = _env("COSI_RESULTS_ROOT",
+                    os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"),
+                    os.path.expanduser)
 
 SAVE_ALL_ITERATIONS = True   # False = only the last model_iteration*.h5
 SAVE_PLOTS = True
@@ -1272,6 +1427,18 @@ if __name__ == "__main__":
         raise SystemExit(f"BACKGROUND must be None, 'nf' or 'hist', "
                          f"not {BACKGROUND!r}")
 
+    if STAGE not in ("full", "block"):
+        raise SystemExit(f"COSI_STAGE must be unset, 'full' or 'block', not {STAGE!r}")
+    if N_BLOCKS is not None and N_BLOCKS < 1:
+        raise SystemExit(f"COSI_N_BLOCKS must be at least 1, not {N_BLOCKS}")
+    if STAGE == "block":
+        if N_BLOCKS is None or BLOCK_INDEX is None:
+            raise SystemExit("COSI_STAGE=block needs COSI_N_BLOCKS and "
+                             "COSI_BLOCK_INDEX (or SLURM_ARRAY_TASK_ID)")
+        if not 0 <= BLOCK_INDEX < N_BLOCKS:
+            raise SystemExit(f"COSI_BLOCK_INDEX={BLOCK_INDEX} is outside "
+                             f"0..{N_BLOCKS - 1}")
+
     required = FITS_PATHS + [IRF_PATH, SC_PATH, PARFILE]
     if BACKGROUND == "nf":
         required = required + [NF_BKG_PATH]
@@ -1418,7 +1585,9 @@ if __name__ == "__main__":
     log.info("Response matrix will be nside=%d (%d pixels) x %s events "
              "-> %.2f GB", NSIDE, npix, f"{events.nevents:,}", response_gb)
 
-    if MAX_RESPONSE_GB is not None and response_gb > MAX_RESPONSE_GB:
+    # A block job holds only its own rows, so the budget applies to the run
+    # that assembles them, not to the blocks.
+    if STAGE != "block" and MAX_RESPONSE_GB is not None and response_gb > MAX_RESPONSE_GB:
         affordable = int(MAX_RESPONSE_GB * 1024**3 / (npix * 8))
         raise SystemExit(
             f"The response matrix would be {response_gb:.2f} GB, over the "
@@ -1435,20 +1604,105 @@ if __name__ == "__main__":
     # cached response matrix and the results directory, which is what ties a
     # result to the matrix that produced it.
     key = run_key(events.nevents, n_background)
-    out_dir = os.path.join(RESULTS_ROOT, key)
+    # RUN_TAG names the directory only: tagged runs still share the cache.
+    out_dir = os.path.join(RESULTS_ROOT, f"{key}_{RUN_TAG}" if RUN_TAG else key)
     log.info("Run key %s -> %s", key, out_dir)
 
     # --- Response ---------------------------------------------------------
-    # copy=False: the contents are ~7 GB and __init__ divides them by the
-    # per-bin phase space in place.  Copying first would need a second 7 GB.
-    log.info("Loading the IRF (~7 GB; needs roughly twice that while loading) ...")
+    # copy=False: the contents are loaded once and __init__ divides them by
+    # the per-bin phase space in place.  Copying first would need them twice.
+    irf_bytes = os.path.getsize(IRF_PATH)
+    log.info("Loading the IRF (%.1f GB on disk; needs roughly twice that while "
+             "loading), nthreads=%d ...", irf_bytes / 1e9, NTHREADS)
     t0 = time.time()
     # selections only rescales the total effective area (the exposure); the
     # differential area behind the response matrix is unchanged, so cached
     # matrices stay valid.
     irf = IRFRelativeHistUnpolarized.from_h5(IRF_PATH, copy=False,
-                                             selections=ENERGY_SELECTION)
-    log.info("... %.1f s", time.time() - t0)
+                                             selections=ENERGY_SELECTION,
+                                             nthreads=NTHREADS)
+    irf_load_seconds = time.time() - t0
+    log.info("... %.1f s", irf_load_seconds)
+
+    # Time spent inside the IRF's interpolation -- the only part the nthreads
+    # pool parallelizes -- so the serial share of each phase is visible.
+    # Wraps this instance's method only; histpy and the class are untouched.
+    interp_clock = {"seconds": 0.0}
+    _irf_interp = irf._parallel_interp
+
+    def _timed_interp(*args, **kwargs):
+        t = time.perf_counter()
+        try:
+            return _irf_interp(*args, **kwargs)
+        finally:
+            interp_clock["seconds"] += time.perf_counter() - t
+
+    irf._parallel_interp = _timed_interp
+
+    # --- Block stage: one block of response rows, then stop ----------------
+    # No background model: the response does not depend on it.
+    if STAGE == "block":
+        start, stop = block_rows(npix, N_BLOCKS, BLOCK_INDEX)
+
+        t0 = time.time()
+        block_interface = UnbinnedImageDataInterfaceMono(
+            irf=irf,
+            events=events,
+            nside=NSIDE,
+            sc_history=sc_history,
+            energy=LINE_ENERGY_KEV,
+            energy_edges=[E_MIN_KEV, E_MAX_KEV],
+            event_fraction=sampling_fraction,
+            earth_occultation=EARTH_OCCULTATION,
+        )
+        interface_seconds = time.time() - t0
+
+        t0 = time.time()
+        interp_before = interp_clock["seconds"]
+        block = block_interface.build_response_block(start, stop)
+        block_seconds = time.time() - t0
+        block_interp_seconds = interp_clock["seconds"] - interp_before
+
+        # The same pixels' exposure, so the final job does not integrate it.
+        t0 = time.time()
+        interp_before = interp_clock["seconds"]
+        exposure_block = block_interface.build_exposure_block(start, stop)
+        exposure_block_seconds = time.time() - t0
+        exposure_block_interp_seconds = interp_clock["seconds"] - interp_before
+
+        info = {
+            "finished": datetime.now(timezone.utc).isoformat(),
+            "key": key,
+            "block_index": BLOCK_INDEX,
+            "n_blocks": N_BLOCKS,
+            "rows": [start, stop],
+            "npix": npix,
+            "n_events": int(events.nevents),
+            "nthreads": NTHREADS,
+            "hostname": socket.gethostname(),
+            "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
+            "slurm_array_job_id": os.environ.get("SLURM_ARRAY_JOB_ID"),
+            "irf_path": os.path.abspath(IRF_PATH),
+            "irf_load_seconds": irf_load_seconds,
+            "interface_seconds": interface_seconds,
+            "block_seconds": block_seconds,
+            "block_interp_seconds": block_interp_seconds,
+            "block_nonzero": int(np.count_nonzero(block)),
+            "exposure_block_seconds": exposure_block_seconds,
+            "exposure_block_interp_seconds": exposure_block_interp_seconds,
+            "total_seconds": time.time() - t_run,
+        }
+        path = save_block(key, N_BLOCKS, BLOCK_INDEX, block, exposure_block, info)
+
+        log.info("Block %d of %d (rows %d:%d) built in %.1f s, %.0f%% of it in "
+                 "the IRF interpolation; its exposure in %.1f s, %.0f%% in the "
+                 "interpolation -> %s", BLOCK_INDEX, N_BLOCKS, start,
+                 stop, block_seconds,
+                 100.0 * block_interp_seconds / max(block_seconds, 1e-9),
+                 exposure_block_seconds,
+                 100.0 * exposure_block_interp_seconds / max(exposure_block_seconds, 1e-9),
+                 path)
+        raise SystemExit(0)
 
     # --- Background model -------------------------------------------------
     # After the subsample, so the per-event densities line up with the event
@@ -1472,7 +1726,27 @@ if __name__ == "__main__":
         background_models[BKG_LABEL] = build_background_model(
             bkg_events, events, n_background, sc_history, sampling_fraction)
 
+    # --- Blocks -----------------------------------------------------------
+    # Assembled before the interface, so a blocked exposure can go in through
+    # its constructor.
+    response_assembly_seconds = None
+    response_block_records = []
+    blocked_matrix = blocked_exposure = None
+    if N_BLOCKS is not None:
+        log.info("Assembling the response matrix and exposure from %d block(s) ...",
+                 N_BLOCKS)
+        t0 = time.time()
+        blocked_matrix, blocked_exposure, response_block_records = assemble_blocks(
+            key, N_BLOCKS, npix, events.nevents)
+        response_assembly_seconds = time.time() - t0
+        log.info("... %.1f s: matrix sum=%.4g", response_assembly_seconds,
+                 blocked_matrix.sum())
+        if blocked_exposure is None:
+            log.warning("Some blocks have no exposure slice (built before the "
+                        "exposure was blocked) -- integrating it here instead.")
+
     # --- Interface --------------------------------------------------------
+    t0 = time.time()
     interface = UnbinnedImageDataInterfaceMono(
         irf=irf,
         events=events,
@@ -1483,7 +1757,10 @@ if __name__ == "__main__":
         background_models=background_models or None,
         event_fraction=sampling_fraction,
         earth_occultation=EARTH_OCCULTATION,
+        exposure_map=blocked_exposure,
     )
+    interface_seconds = time.time() - t0
+    log.info("Interface built in %.1f s", interface_seconds)
 
     # With injection the answer is known: the list holds exactly
     # n_background background events, and the interface holds the model's
@@ -1506,13 +1783,29 @@ if __name__ == "__main__":
     if CACHE:
         os.makedirs(CACHE_DIR, exist_ok=True)
 
-    if CACHE and os.path.exists(cache_path):
+    response_matrix_seconds = None
+    response_interp_seconds = None
+    response_matrix_cached = bool(CACHE and os.path.exists(cache_path))
+
+    if N_BLOCKS is not None:
+        # Blocks were asked for explicitly, so they win over the cache.
+        response_matrix_cached = False
+        interface._response_matrix = blocked_matrix
+        del blocked_matrix
+    elif response_matrix_cached:
         log.info("Loading the cached response matrix from %s", cache_path)
         interface._response_matrix = np.load(cache_path)
     else:
         t0 = time.time()
+        interp_before = interp_clock["seconds"]
         matrix = interface.response_matrix
-        log.info("Response matrix built in %.1f s: sum=%.4g", time.time() - t0, matrix.sum())
+        response_matrix_seconds = time.time() - t0
+        response_interp_seconds = interp_clock["seconds"] - interp_before
+        log.info("Response matrix built in %.1f s, %.1f s (%.0f%%) of it in the "
+                 "IRF interpolation: sum=%.4g", response_matrix_seconds,
+                 response_interp_seconds,
+                 100.0 * response_interp_seconds / max(response_matrix_seconds, 1e-9),
+                 matrix.sum())
         if CACHE:
             np.save(cache_path, matrix)
             log.info("Cached the response matrix in %s", cache_path)
@@ -1522,9 +1815,30 @@ if __name__ == "__main__":
             "The response matrix is identically zero -- usually a coordinate "
             "convention or energy range mismatch.")
 
+    # How sparse is it?  Decides whether sparse storage is worth building.
+    # Counted a block of rows at a time so no matrix-sized temporary is made.
+    response_max = float(np.max(interface.response_matrix))
+    n_nonzero = n_above = 0
+    for start in range(0, npix, 1024):
+        rows = interface.response_matrix[start:start + 1024]
+        n_nonzero += int(np.count_nonzero(rows))
+        n_above += int(np.count_nonzero(rows > 1e-6 * response_max))
+    response_nonzero_fraction = n_nonzero / interface.response_matrix.size
+    response_above_1e6_fraction = n_above / interface.response_matrix.size
+    log.info("Response matrix: %.4g of the entries are nonzero, %.4g are above "
+             "1e-6 of the maximum", response_nonzero_fraction,
+             response_above_1e6_fraction)
+
+    # The exposure is integrated on first access, through the IRF's thread
+    # pool like the response matrix, so it gets its own timer.  With blocks
+    # it was integrated by the block jobs and this costs nothing.
+    t0 = time.time()
+    interp_before = interp_clock["seconds"]
     exposure = np.asarray(interface.exposure_map.contents)[:, 0]
-    log.info("Exposure map: %.4g cm^2 s sr total, min=%.4g max=%.4g",
-             exposure.sum(), exposure.min(), exposure.max())
+    exposure_seconds = time.time() - t0
+    exposure_interp_seconds = interp_clock["seconds"] - interp_before
+    log.info("Exposure map (%.1f s): %.4g cm^2 s sr total, min=%.4g max=%.4g",
+             exposure_seconds, exposure.sum(), exposure.min(), exposure.max())
 
     # --- Deconvolution ----------------------------------------------------
     image_decon = ImageDeconvolution()
@@ -1543,6 +1857,9 @@ if __name__ == "__main__":
         overrides.append(
             "deconvolution:parameter:background_normalization_optimization:activate = "
             f"{bool(BKG_FIT_NORM)}")
+
+    if ITERATIONS is not None:
+        overrides.append(f"deconvolution:parameter:iteration_max = {ITERATIONS}")
 
     image_decon.override_parameter(*overrides)
 
@@ -1658,6 +1975,37 @@ if __name__ == "__main__":
         "total_flux_final": float(final_map.sum()),
         "deconvolution_seconds": t_decon,
         "total_seconds": time.time() - t_run,
+        # Where and how it ran, and how long each phase took -- what
+        # pegasus/compare_thread_runs.py reads.
+        "nthreads": NTHREADS,
+        "hostname": socket.gethostname(),
+        "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
+        "run_tag": RUN_TAG or None,
+        "irf_path": os.path.abspath(IRF_PATH),
+        "irf_bytes": irf_bytes,
+        "irf_load_seconds": irf_load_seconds,
+        "interface_seconds": interface_seconds,
+        "response_matrix_seconds": response_matrix_seconds,  # None on a cache hit
+        "response_matrix_cached": response_matrix_cached,
+        "exposure_seconds": exposure_seconds,
+        # Seconds inside the IRF interpolation (the threaded part) per phase.
+        "response_interp_seconds": response_interp_seconds,
+        "exposure_interp_seconds": exposure_interp_seconds,
+        "response_nonzero_fraction": response_nonzero_fraction,
+        "response_above_1e-6_max_fraction": response_above_1e6_fraction,
+        # Set when the matrix was assembled from block jobs (COSI_N_BLOCKS).
+        "response_n_blocks": N_BLOCKS,
+        "exposure_from_blocks": blocked_exposure is not None,
+        "response_assembly_seconds": response_assembly_seconds,
+        "response_blocks": [
+            {k: r.get(k) for k in ("block_index", "rows", "hostname", "nthreads",
+                                   "slurm_job_id", "irf_load_seconds",
+                                   "block_seconds", "block_interp_seconds",
+                                   "exposure_block_seconds",
+                                   "exposure_block_interp_seconds",
+                                   "total_seconds")}
+            for r in response_block_records
+        ],
     }
 
     save_results(image_decon, interface, out_dir, summary)

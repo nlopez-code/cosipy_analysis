@@ -1,0 +1,44 @@
+TEST:     Setup check (data, IRF integrity, cosipy import, unit tests)
+DATE:     2026-12-11
+STATUS:   PASS
+
+PURPOSE
+  Confirm a compute node can reach the internet, fetch the tutorial data,
+  that the 19.3 GB continuum IRF unzips with the right md5 and shapes, that
+  cosipy imports from the editable NicoFork install, and that the IRF and
+  unbinned-interface unit tests pass before any benchmark is run.
+
+SETUP
+  No deconvolution. Data: 15 tutorial sources, orientation file, IRF zip,
+  NF background (pegasus/fetch_data.py) into $COSI_BASE/testData.
+
+CODE
+  NicoFork  add-unbinned-interface @ 5606e90 (clean at the time)
+  cosipy_analysis  runDeconvo @ 68ef5f0 + uncommitted pegasus/ scripts
+
+JOBS
+  139070803  cosi_setup  cpu, 4 cpus, 32G, 2 h limit  node cpu155
+  Elapsed 00:03:22, peak memory 0.42 GB, CPU efficiency 15%
+
+COMMAND
+  sbatch cosipy_analysis/pegasus/setup_check.sbatch
+
+RESULT
+  PASS  internet from compute node (Wasabi + pypi)
+  PASS  fetch_data.py
+        IRF size 19,301,973,912 bytes
+        IRF md5 2a5ab4f227608349f934d219ffebc2f4 (matches)
+  PASS  IRF/AEFF shapes: IRF contents (768, 15, 18, 19, 17, 18)
+  PASS  import cosipy (from NicoFork/cosipy/__init__.py)
+  PASS  pytest tests/response/test_relative_irf_hist.py +
+        tests/interfaces/test_unbinned_image_data_interface_mono.py:
+        58 passed, 41 warnings in 7.56 s
+  -> "setup check PASSED"
+
+NOTES
+  Warnings are pre-existing (SyntaxWarning escape sequences, divide-by-zero
+  RuntimeWarnings in the IRF tests, one invalid-value RuntimeWarning in
+  test_richardson_lucy_end_to_end). Compute nodes have internet access.
+
+FILES
+  $COSI_BASE/cosipy_analysis/test_results/logs/cosi_setup_139070803.out

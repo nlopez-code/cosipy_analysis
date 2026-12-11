@@ -1,0 +1,23 @@
+{
+  "finished": "2026-12-11T20:00:52.408398+00:00",
+  "key": "ns16_e509-513_E511_n50000",
+  "block_index": 1,
+  "n_blocks": 4,
+  "rows": [
+    768,
+    1536
+  ],
+  "npix": 3072,
+  "n_events": 50000,
+  "nthreads": 4,
+  "hostname": "cpu150",
+  "slurm_job_id": "139071333",
+  "slurm_array_job_id": "139071330",
+  "irf_path": "/scratch/guiriecgrp/g24626294/cosi/testData/response/ResponseContinuum.area.relative.nonsparse.h5",
+  "irf_load_seconds": 34.66969013214111,
+  "interface_seconds": 0.40268898010253906,
+  "block_seconds": 122.5550684928894,
+  "block_interp_seconds": 103.86590992100537,
+  "block_nonzero": 25807097,
+  "total_seconds": 186.71592473983765
+}

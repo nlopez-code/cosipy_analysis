@@ -1,0 +1,11 @@
+srun: job 139071917 queued and waiting for resources
+srun: job 139071917 has been allocated resources
+job 139071917 on cpu007 at 2026-12-11T16:39:04-05:00
+..........................................                               [100%]
+=============================== warnings summary ===============================
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_richardson_lucy_end_to_end
+  
+  WARNING RuntimeWarning: invalid value encountered in divide
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+42 passed, 1 warning in 5.24s

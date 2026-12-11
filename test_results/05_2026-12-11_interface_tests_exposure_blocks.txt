@@ -1,0 +1,49 @@
+TEST:     Interface unit tests after adding exposure blocks
+DATE:     2026-12-11
+STATUS:   PASS
+
+PURPOSE
+  Check that integrating the exposure in blocks of pixels
+  (build_exposure_block) gives the full exposure, so the block jobs can
+  compute it alongside the response rows, and that the refactor of
+  _build_exposure_map (now calling _integrate_exposure(first, last, n))
+  broke none of the existing tests.
+
+SETUP
+  Unit tests with a fake IRF and synthetic spacecraft history (no data).
+  New tests (7 cases):
+    test_exposure_blocks_assemble_to_the_full_exposure
+      [earth_occultation True/False] x [n_time_samples 5000 (all intervals)
+      / 7 (chunked)], event_fraction 0.25, uneven live fraction:
+      blocks [0:5], [5:5] (empty), [5:17], [17:NPIX] concatenated match the
+      whole-history exposure (rtol 1e-12); blocks do not build exposure_map;
+      the assembled exposure round-trips through exposure_map= and gets the
+      same event_fraction scaling as the built one.
+    test_exposure_blocks_do_not_depend_on_batching[max_photons 1/100]
+      a block starting mid-batch (pixels 3:20) matches the full map.
+    test_exposure_block_uses_slice_semantics
+      (-3, None), out of range (NPIX, NPIX+10) and reversed (10, 4).
+  Tolerance rtol 1e-12, the same as the existing batching test: the
+  exposure is not guaranteed bit-identical when the IRF calls are batched
+  differently.
+
+CODE
+  NicoFork  add-unbinned-interface @ 5606e90 + uncommitted
+  cosipy/interfaces/unbinned_image_data_interface_mono.py
+  (build_response_block, build_exposure_block, _integrate_exposure) and
+  tests/interfaces/test_unbinned_image_data_interface_mono.py.
+
+JOBS
+  139071917  iface_tests  nano, 4 cpus, 16G, 30 min  node cpu007, elapsed 00:00:40
+
+COMMAND
+  srun -p nano -c 4 --mem=16G -t 00:30:00 -J iface_tests bash -c
+    'source pegasus/env.sh; cd $COSIPY_ROOT;
+     python -m pytest -q tests/interfaces/test_unbinned_image_data_interface_mono.py'
+
+RESULT
+  42 passed, 1 warning in 5.24 s (35 before + 7 new).
+  Warning is the pre-existing RuntimeWarning in test_richardson_lucy_end_to_end.
+
+FILES
+  $COSI_BASE/cosipy_analysis/test_results/logs/tests_interface_20261211_exposure_blocks.out

@@ -1,0 +1,122 @@
+
+CondaError: Run 'conda init' before 'conda deactivate'
+
+host cpu155  job 139070803  2026-12-11T13:19:38-05:00
+https://s3.us-west-1.wasabisys.com -> 303
+https://pypi.org -> 200
+compute node internet: yes
+13:20:21 WARNING   The naima package is not available. Models    functions.py:43
+                  that depend on it will not be available                       
+         WARNING   The GSL library or the pygsl wrapper cannot   functions.py:65
+                  be loaded. Models that depend on it will not                  
+                  be available.                                                 
+13:20:23 WARNING   The ebltable package is not available.       absorption.py:33
+                  Models that depend on it will not be                          
+                  available                                                     
+13:20:27 INFO      Starting 3ML!                                  __init__.py:44
+         WARNING   WARNINGs here are NOT errors                   __init__.py:45
+         WARNING   but are inform you about optional packages     __init__.py:46
+                  that can be installed                                         
+         WARNING    to disable these messages, turn off           __init__.py:47
+                  start_warning in your config file                             
+         WARNING   no display variable set. using backend for     __init__.py:53
+                  graphics without display (agg)                                
+13:20:32 WARNING   ROOT minimizer not available             minimization.py:1208
+         WARNING   Multinest minimizer not available        minimization.py:1218
+         WARNING   PyGMO is not available                   minimization.py:1228
+         WARNING   Could not import plugin FermiLATLike.py. Do   __init__.py:126
+                  you have the relative instrument software                     
+                  installed and configured?                                     
+WARNING: AstropyDeprecationWarning: astroquery.vo_conesearch was deprecated in version 0.4.12 and will be removed in a future version; where possible, use PyVO SCS instead. [astroquery.vo_conesearch]
+13:20:36 WARNING   No fermitools installed           lat_transient_builder.py:44
+fetching COSI-SMEX/DC3/Data/Sources/Broad_Bulge_511_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/Broad_Bulge_511_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC3/Data/Sources/Narrow_Bulge_511_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/Narrow_Bulge_511_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC3/Data/Sources/Positrons_from_26Al_line_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/Positrons_from_26Al_line_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC3/Data/Sources/Positrons_from_44Ti_line_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/Positrons_from_44Ti_line_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC3/Data/Sources/Vela_SNR_511_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/Vela_SNR_511_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC3/Data/Sources/nova_co_511keV_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/nova_co_511keV_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC3/Data/Sources/Globular_Cluster_NGC_6121_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/Globular_Cluster_NGC_6121_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC3/Data/Sources/Globular_Cluster_NGC_6397_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/Globular_Cluster_NGC_6397_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC3/Data/Sources/Globular_Cluster_Omega_Cen_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/Globular_Cluster_Omega_Cen_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC3/Data/Sources/Globular_Cluster_Tuc_47_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/Globular_Cluster_Tuc_47_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC4/Data/Sources/Positrons_Central_Source_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/Positrons_Central_Source_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC4/Data/Sources/positrons_thin_disk_line_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/positrons_thin_disk_line_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC4/Data/Sources/LMC_511_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/LMC_511_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC4/Data/Sources/M31_511_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/M31_511_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC4/Data/Sources/Virgo_511_3months_unbinned_data_filtered_with_SAAcut.fits.gz -> /scratch/guiriecgrp/g24626294/cosi/testData/sources/Virgo_511_3months_unbinned_data_filtered_with_SAAcut.fits.gz
+fetching COSI-SMEX/DC4/Data/Orientation/DC4_final_530km_3_month_with_slew_1sbins_GalacticEarth_SAA.fits -> /scratch/guiriecgrp/g24626294/cosi/testData/orientation/DC4_final_530km_3_month_with_slew_1sbins_GalacticEarth_SAA.fits
+fetching COSI-SMEX/develop/Data/Responses/ResponseContinuum.area.relative.nonsparse.h5.zip -> /scratch/guiriecgrp/g24626294/cosi/testData/response/ResponseContinuum.area.relative.nonsparse.h5.zip
+done
+PASS  fetch_data.py
+IRF size 19301973912 bytes
+IRF md5 2a5ab4f227608349f934d219ffebc2f4
+PASS  IRF md5
+IRF/axes/0: (769,) int64
+IRF/axes/1: (16,) float64
+IRF/axes/2: (19,) float64
+IRF/axes/3: (20,) float64
+IRF/axes/4: (18,) float64
+IRF/axes/5: (19,) float64
+IRF/contents: (768, 15, 18, 19, 17, 18) float64
+AEFF/axes/0: (12289,) int64
+AEFF/axes/1: (64,) float64
+AEFF/contents: (12288, 63) float64
+IRF contents shape found: (768, 15, 18, 19, 17, 18) (or (770, 17, 20, 21, 19, 20) with flow bins)
+PASS  IRF/AEFF shapes
+13:22:30 WARNING   The naima package is not available. Models    functions.py:43
+                  that depend on it will not be available                       
+         WARNING   The GSL library or the pygsl wrapper cannot   functions.py:65
+                  be loaded. Models that depend on it will not                  
+                  be available.                                                 
+13:22:31 WARNING   The ebltable package is not available.       absorption.py:33
+                  Models that depend on it will not be                          
+                  available                                                     
+13:22:31 INFO      Starting 3ML!                                  __init__.py:44
+         WARNING   WARNINGs here are NOT errors                   __init__.py:45
+         WARNING   but are inform you about optional packages     __init__.py:46
+                  that can be installed                                         
+         WARNING    to disable these messages, turn off           __init__.py:47
+                  start_warning in your config file                             
+         WARNING   no display variable set. using backend for     __init__.py:53
+                  graphics without display (agg)                                
+         WARNING   ROOT minimizer not available             minimization.py:1208
+         WARNING   Multinest minimizer not available        minimization.py:1218
+         WARNING   PyGMO is not available                   minimization.py:1228
+13:22:32 WARNING   Could not import plugin FermiLATLike.py. Do   __init__.py:126
+                  you have the relative instrument software                     
+                  installed and configured?                                     
+WARNING: AstropyDeprecationWarning: astroquery.vo_conesearch was deprecated in version 0.4.12 and will be removed in a future version; where possible, use PyVO SCS instead. [astroquery.vo_conesearch]
+         WARNING   No fermitools installed           lat_transient_builder.py:44
+cosipy from /gpfs/automountdir/gpfs/scratch/guiriecgrp/g24626294/cosi/NicoFork/cosipy/__init__.py
+PASS  import cosipy
+..........................................................               [100%]
+=============================== warnings summary ===============================
+cosipy/image_deconvolution/data_interfaces/image_deconvolution_data_interface_base.py:154
+cosipy/image_deconvolution/data_interfaces/image_deconvolution_data_interface_base.py:173
+cosipy/image_deconvolution/data_interfaces/dataIF_COSI_DC2.py:278
+cosipy/image_deconvolution/data_interfaces/dataIF_COSI_DC2.py:313
+cosipy/image_deconvolution/data_interfaces/dataIF_Parallel.py:345
+cosipy/image_deconvolution/data_interfaces/dataIF_Parallel.py:408
+  
+  WARNING SyntaxWarning: invalid escape sequence '\s'
+
+cosipy/image_deconvolution/algorithms/prior_tsv.py:48
+  
+  WARNING SyntaxWarning: invalid escape sequence '\m'
+
+cosipy/image_deconvolution/algorithms/prior_entropy.py:41
+  
+  WARNING SyntaxWarning: invalid escape sequence '\l'
+
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_richardson_lucy_end_to_end
+  
+  WARNING RuntimeWarning: invalid value encountered in divide
+
+tests/response/test_relative_irf_hist.py: 32 warnings
+  
+  WARNING RuntimeWarning: divide by zero encountered in divide
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+58 passed, 41 warnings in 7.56s
+PASS  pytest
+2026-12-11T13:22:43-05:00 setup check PASSED

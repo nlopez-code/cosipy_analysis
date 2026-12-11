@@ -1,0 +1,44 @@
+TEST:     Interface unit tests after adding response-matrix blocks
+DATE:     2026-12-11
+STATUS:   PASS
+
+PURPOSE
+  Check that building the response matrix in blocks of pixel rows
+  (build_response_block) gives exactly the full matrix, and that the
+  refactor of _build_response_matrix broke none of the existing tests.
+
+SETUP
+  Unit tests with a fake IRF and synthetic spacecraft history (no data).
+  New tests:
+    test_response_blocks_assemble_to_the_full_matrix[earth_occultation=True/False]
+      blocks [0:5], [5:5] (empty), [5:17], [17:NPIX] concatenated ==
+      full matrix (assert_array_equal); building blocks does not build the
+      full matrix; the assembled matrix round-trips through the
+      response_matrix= constructor argument.
+    test_response_block_uses_slice_semantics
+      (-3, None) == last 3 rows; out-of-range (NPIX, NPIX+10) -> shape (0, n).
+
+CODE
+  NicoFork  add-unbinned-interface @ 5606e90 + uncommitted
+  cosipy/interfaces/unbinned_image_data_interface_mono.py
+  (build_response_block, _fill_response_rows) and its test file.
+
+JOBS
+  139071326  iface_tests  nano, 1 cpu, 8G, 15 min  node cpu007
+  Elapsed 00:00:18
+
+COMMAND
+  srun -p nano ... python -m pytest -q
+       tests/interfaces/test_unbinned_image_data_interface_mono.py
+
+RESULT
+  35 passed, 1 warning (pre-existing RuntimeWarning: invalid value in divide,
+  in test_richardson_lucy_end_to_end).
+
+NOTES
+  The pytest output of this run was not saved to a file (it was read
+  directly from srun); the numbers above are from that output. From record
+  05 on, test output is saved under $COSI_BASE/cosipy_analysis/test_results/logs/.
+
+FILES
+  (none saved)

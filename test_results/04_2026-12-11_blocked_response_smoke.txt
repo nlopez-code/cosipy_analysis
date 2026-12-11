@@ -1,0 +1,70 @@
+TEST:     Blocked response-matrix smoke test (4 pixel blocks as a job array)
+DATE:     2026-12-11
+STATUS:   PASS
+
+PURPOSE
+  Option 1 of the HPC design (PLAN.md Phase 5b): build the response matrix
+  as 4 independent Slurm array tasks (pixel rows), then assemble it in a
+  dependent deconvolution job. Checks that the blocked result is identical
+  to building the matrix in one go, and measures the time per block.
+  Per-pixel blocks are valid because R[j,i] depends only on pixel j and
+  event i; the sum over all pixels per event is formed in the likelihood
+  on the assembled matrix.
+
+SETUP
+  Same as record 02 (NSIDE 16, 50,000 events, 20 iterations, no
+  background, occultation on). 4 blocks of 768 pixel rows, 4 threads each.
+  Exposure NOT blocked in this run (integrated in the deconvolution job).
+
+CODE
+  NicoFork  add-unbinned-interface @ 5606e90 + uncommitted block code (record 03)
+  cosipy_analysis  runDeconvo @ 68ef5f0 + uncommitted COSI_STAGE/COSI_N_BLOCKS
+  support, pegasus/response_block.sbatch, pegasus/submit_blocked_run.sh
+
+JOBS
+  139071330_[0-3]  smoke_resp_b4  cpu, 4 cpus, 64G, 1 h each
+  139071331        smoke_deconv_b4  cpu, 4 cpus, 64G, 2 h, afterok on the array
+                   node cpu116, elapsed 00:08:11, peak 17.3 GB
+
+  block rows        node    IRF load  block build (interp)  nonzero     task total  peak mem
+  0     0:768       cpu116  57.6 s    143.3 s (122.2)       26,586,795  232.9 s     13.4 GB
+  1     768:1536    cpu150  34.7 s    122.6 s (103.9)       25,807,097  186.7 s     13.3 GB
+  2     1536:2304   cpu155  26.6 s     64.7 s  (51.3)       25,852,169  111.8 s     13.3 GB
+  3     2304:3072   cpu155  26.7 s     62.9 s  (49.5)       27,767,719  110.4 s     n/a
+
+COMMAND
+  cd cosipy_analysis && SMOKE=1 N_BLOCKS=4 BLOCK_TIME=01:00:00 pegasus/submit_blocked_run.sh
+
+RESULT
+  Deconvolution job: assembly 3.5 s, exposure 364 s (not blocked),
+  deconv 5.8 s, total 461 s.
+
+  compare_thread_runs.py output vs the direct 4-thread run (record 02):
+    threads host             job     IRF load      x    interface      x  resp matrix      x     exposure      x       deconv      x        total      x
+    ----------------------------------------------------------------------------------------------------------------------------------------------------
+          4 cpu150     139071264         38.0   1.00          0.5   1.00        423.9   1.00        226.4   1.00          2.8   1.00        743.4   1.00
+          4 cpu116     139071331         55.6   0.68          0.5   1.01            -      -        364.1   0.62          5.8   0.48        461.4   1.61
+    
+    speedups are against the 4-thread run (ns16_e509-513_E511_n50000_t4_j139071264)
+    
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139071331: log-likelihoods, max rel diff 0
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139071331: final map (iteration 20), max |diff| / peak 0
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139071331: exposure map (built), max |diff| / peak 0
+    
+    all checks passed
+
+NOTES
+  Blocked == direct exactly (difference 0).
+  Identical blocks took 63 s on cpu155 and 143 s on cpu116: shared nodes
+  differ ~2x in speed.
+  After blocking, the exposure (364 s) is the largest serial step -> led to
+  blocking the exposure too (record 06).
+  sacct -X showed task 139071330_3 as PENDING after it finished (display
+  quirk); its block JSON exists and the afterok dependency released.
+  The block cache files of this run are overwritten by record 06; their
+  JSON records are kept in test_results/data/04_old_blocks/.
+
+FILES
+  $COSI_BASE/cosipy_analysis/test_results/logs/smoke_resp_b4_139071330_[0-3].out, smoke_deconv_b4_139071331.out
+  $COSI_BASE/results/ns16_e509-513_E511_n50000_t4_b4_j139071331/
+  $COSI_BASE/cosipy_analysis/test_results/data/04_old_blocks/block_000[0-3]_of_0004.json

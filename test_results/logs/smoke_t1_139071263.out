@@ -1,0 +1,481 @@
+
+CondaError: Run 'conda init' before 'conda deactivate'
+
+host cpu125  job 139071263  cpus 1  2026-12-11T14:35:54-05:00
+Architecture:        x86_64
+CPU op-mode(s):      32-bit, 64-bit
+Byte Order:          Little Endian
+CPU(s):              40
+On-line CPU(s) list: 0-39
+Thread(s) per core:  1
+Core(s) per socket:  20
+Socket(s):           2
+NUMA node(s):        2
+Vendor ID:           GenuineIntel
+CPU family:          6
+Model:               85
+Model name:          Intel(R) Xeon(R) Gold 6148 CPU @ 2.40GHz
+Stepping:            4
+CPU MHz:             2655.879
+BogoMIPS:            4800.00
+L1d cache:           32K
+L1i cache:           32K
+L2 cache:            1024K
+L3 cache:            28160K
+              total        used        free      shared  buff/cache   available
+Mem:            376          60           5          29         310         284
+Swap:             0           0           0
+COSI_BASE=/scratch/guiriecgrp/g24626294/cosi
+COSI_CACHE=0
+COSI_CACHE_DIR=/scratch/guiriecgrp/g24626294/cosi/cache/response
+COSI_DATA_DIR=/scratch/guiriecgrp/g24626294/cosi/testData
+COSI_IRF_PATH=/scratch/guiriecgrp/g24626294/cosi/testData/response/ResponseContinuum.area.relative.nonsparse.h5
+COSI_ITERATIONS=20
+COSI_MAX_RESPONSE_GB=200
+COSI_NSIDE=16
+COSI_NTHREADS=1
+COSI_N_EVENTS=50000
+COSI_RESULTS_ROOT=/scratch/guiriecgrp/g24626294/cosi/results
+COSI_RUN_TAG=t1_j139071263
+[32m14:36:31[0m[32m [0m[95mWARNING [0m [1;37m The naima package is not available. Models that depend on it will not be available                                           [0m[1;37m [0m]8;id=10385126;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/astromodels/functions/functions_1D/functions.py\[2mfunctions.py[0m]8;;\[2m:[0m]8;id=10385127;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/astromodels/functions/functions_1D/functions.py#43\[2m43[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m The GSL library or the pygsl wrapper cannot be loaded. Models that depend on it will not be available.                       [0m[1;37m [0m]8;id=10385133;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/astromodels/functions/functions_1D/functions.py\[2mfunctions.py[0m]8;;\[2m:[0m]8;id=10385134;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/astromodels/functions/functions_1D/functions.py#65\[2m65[0m]8;;\
+[32m14:36:33[0m[32m [0m[95mWARNING [0m [1;37m The ebltable package is not available. Models that depend on it will not be available                                       [0m[1;37m [0m]8;id=10385141;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/astromodels/functions/functions_1D/absorption.py\[2mabsorption.py[0m]8;;\[2m:[0m]8;id=10385142;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/astromodels/functions/functions_1D/absorption.py#33\[2m33[0m]8;;\
+[32m14:36:36[0m[32m [0m[36mINFO    [0m [1;37m Starting 3ML!                                                                                                                 [0m[1;37m [0m]8;id=10385149;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py\[2m__init__.py[0m]8;;\[2m:[0m]8;id=10385150;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py#44\[2m44[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m WARNINGs here are [0m[1;31mNOT[0m[1;37m errors                                                                                                  [0m[1;37m [0m]8;id=10385156;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py\[2m__init__.py[0m]8;;\[2m:[0m]8;id=10385157;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py#45\[2m45[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m but are inform you about optional packages that can be installed                                                              [0m[1;37m [0m]8;id=10385163;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py\[2m__init__.py[0m]8;;\[2m:[0m]8;id=10385164;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py#46\[2m46[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m [0m[1;31m to disable these messages, turn off start_warning in your config file[0m[1;37m                                                        [0m[1;37m [0m]8;id=10385170;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py\[2m__init__.py[0m]8;;\[2m:[0m]8;id=10385171;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py#47\[2m47[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m no display variable set. using backend for graphics without display [0m[1;37m([0m[1;37magg[0m[1;37m)[0m[1;37m                                                     [0m[1;37m [0m]8;id=10385177;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py\[2m__init__.py[0m]8;;\[2m:[0m]8;id=10385178;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py#53\[2m53[0m]8;;\
+[32m14:36:40[0m[32m [0m[95mWARNING [0m [1;37m ROOT minimizer not available                                                                                            [0m[1;37m [0m]8;id=10385185;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/minimizer/minimization.py\[2mminimization.py[0m]8;;\[2m:[0m]8;id=10385186;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/minimizer/minimization.py#1208\[2m1208[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m Multinest minimizer not available                                                                                       [0m[1;37m [0m]8;id=10385192;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/minimizer/minimization.py\[2mminimization.py[0m]8;;\[2m:[0m]8;id=10385193;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/minimizer/minimization.py#1218\[2m1218[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m PyGMO is not available                                                                                                  [0m[1;37m [0m]8;id=10385199;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/minimizer/minimization.py\[2mminimization.py[0m]8;;\[2m:[0m]8;id=10385200;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/minimizer/minimization.py#1228\[2m1228[0m]8;;\
+[32m14:36:41[0m[32m [0m[95mWARNING [0m [1;37m Could not import plugin FermiLATLike.py. Do you have the relative instrument software installed and configured?              [0m[1;37m [0m]8;id=10385206;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py\[2m__init__.py[0m]8;;\[2m:[0m]8;id=10385207;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py#126\[2m126[0m]8;;\
+WARNING: AstropyDeprecationWarning: astroquery.vo_conesearch was deprecated in version 0.4.12 and will be removed in a future version; where possible, use PyVO SCS instead. [astroquery.vo_conesearch]
+[33m2026-12-11 14:36:41,857 WARNING AstropyDeprecationWarning: astroquery.vo_conesearch was deprecated in version 0.4.12 and will be removed in a future version; where possible, use PyVO SCS instead.[0m
+[32m14:36:43[0m[32m [0m[95mWARNING [0m [1;37m No fermitools installed                                                                                          [0m[1;37m [0m]8;id=10385214;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/utils/data_builders/fermi/lat_transient_builder.py\[2mlat_transient_builder.py[0m]8;;\[2m:[0m]8;id=10385215;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/utils/data_builders/fermi/lat_transient_builder.py#44\[2m44[0m]8;;\
+2026-12-11 14:36:45,056 INFO    cosipy from /scratch/guiriecgrp/g24626294/cosi/NicoFork/cosipy
+2026-12-11 14:36:45,093 INFO    Reading 15 FITS file(s) ...
+2026-12-11 14:36:46,992 INFO    ... 177911 source events in [509, 513) keV, 115984 (65.2%) with the first two hits >= 1 cm apart
+2026-12-11 14:36:46,999 INFO    Reading the spacecraft history...
+2026-12-11 14:37:43,453 INFO    sc_hist 2028-03-01T01:35:00.000 to 2028-06-01T10:14:15.000, livetime 6579548.0 s
+2026-12-11 14:37:43,456 INFO    Subsampling 115984 -> 50000 events
+2026-12-11 14:37:43,460 INFO    Sampling fraction 0.43109 -- passed to the interface as event_fraction
+2026-12-11 14:37:43,468 INFO    events  2028-03-01T01:35:01.918 to 2028-06-01T10:05:25.890 (50,000 events, 0 from the background)
+2026-12-11 14:37:43,468 INFO    Response matrix will be nside=16 (3072 pixels) x 50,000 events -> 1.14 GB
+2026-12-11 14:37:43,468 INFO    Run key ns16_e509-513_E511_n50000 -> /scratch/guiriecgrp/g24626294/cosi/results/ns16_e509-513_E511_n50000_t1_j139071263
+2026-12-11 14:37:43,469 INFO    Loading the IRF (19.3 GB on disk; needs roughly twice that while loading), nthreads=1 ...
+
+WARNING RuntimeWarning: invalid value encountered in divide
+
+2026-12-11 14:38:49,622 INFO    ... 66.2 s
+[33m2026-12-11 14:38:50,103 WARNING 86 events fall in zero-livetime intervals.  The source cannot produce them, so only the background can account for them.[0m
+2026-12-11 14:38:50,284 INFO    Interface built in 0.7 s
+2026-12-11 14:38:50,284 INFO    Building the sky response for 3072 pixels x 50000 events (1.14 GB)...
+2026-12-11 14:40:36,580 INFO    ... 3.3% complete.
+2026-12-11 14:42:21,589 INFO    ... 6.5% complete.
+2026-12-11 14:43:57,206 INFO    ... 9.8% complete.
+2026-12-11 14:45:22,944 INFO    ... 13.0% complete.
+2026-12-11 14:46:45,201 INFO    ... 16.3% complete.
+2026-12-11 14:48:02,866 INFO    ... 19.5% complete.
+2026-12-11 14:49:23,921 INFO    ... 22.8% complete.
+2026-12-11 14:50:44,431 INFO    ... 26.0% complete.
+2026-12-11 14:51:58,703 INFO    ... 29.3% complete.
+2026-12-11 14:53:14,057 INFO    ... 32.6% complete.
+2026-12-11 14:54:22,846 INFO    ... 35.8% complete.
+2026-12-11 14:55:28,386 INFO    ... 39.1% complete.
+2026-12-11 14:56:12,851 INFO    ... 42.3% complete.
+2026-12-11 14:56:52,380 INFO    ... 45.6% complete.
+2026-12-11 14:57:21,049 INFO    ... 48.8% complete.
+2026-12-11 14:57:48,839 INFO    ... 52.1% complete.
+2026-12-11 14:58:32,139 INFO    ... 55.3% complete.
+2026-12-11 14:59:19,504 INFO    ... 58.6% complete.
+2026-12-11 15:00:07,623 INFO    ... 61.8% complete.
+2026-12-11 15:00:55,754 INFO    ... 65.1% complete.
+2026-12-11 15:01:42,475 INFO    ... 68.4% complete.
+2026-12-11 15:02:28,742 INFO    ... 71.6% complete.
+2026-12-11 15:03:14,962 INFO    ... 74.9% complete.
+2026-12-11 15:04:00,840 INFO    ... 78.1% complete.
+2026-12-11 15:04:47,309 INFO    ... 81.4% complete.
+2026-12-11 15:05:33,548 INFO    ... 84.6% complete.
+2026-12-11 15:06:21,018 INFO    ... 87.9% complete.
+2026-12-11 15:07:08,239 INFO    ... 91.1% complete.
+2026-12-11 15:07:55,301 INFO    ... 94.4% complete.
+2026-12-11 15:08:43,748 INFO    ... 97.7% complete.
+2026-12-11 15:09:16,176 INFO    ... 100.0% complete.
+2026-12-11 15:09:16,680 INFO    Response matrix built in 1825.9 s, 1745.4 s (96%) of it in the IRF interpolation: sum=9.659e+06
+2026-12-11 15:09:18,781 INFO    Response matrix: 0.6902 of the entries are nonzero, 0.6881 are above 1e-6 of the maximum
+2026-12-11 15:09:18,781 INFO    Integrating the exposure map over the spacecraft history...
+2026-12-11 15:09:19,237 INFO    Sampling 50000 of 7979955 intervals, one attitude per 160 s.
+2026-12-11 15:09:31,086 INFO    ... 1.3% complete.
+2026-12-11 15:09:42,345 INFO    ... 2.6% complete.
+2026-12-11 15:09:58,370 INFO    ... 3.9% complete.
+2026-12-11 15:10:14,477 INFO    ... 5.2% complete.
+2026-12-11 15:10:30,527 INFO    ... 6.5% complete.
+2026-12-11 15:10:46,846 INFO    ... 7.8% complete.
+2026-12-11 15:11:03,116 INFO    ... 9.1% complete.
+2026-12-11 15:11:19,140 INFO    ... 10.4% complete.
+2026-12-11 15:11:34,858 INFO    ... 11.7% complete.
+2026-12-11 15:11:50,507 INFO    ... 13.0% complete.
+2026-12-11 15:12:06,056 INFO    ... 14.3% complete.
+2026-12-11 15:12:21,738 INFO    ... 15.6% complete.
+2026-12-11 15:12:37,422 INFO    ... 16.9% complete.
+2026-12-11 15:12:52,677 INFO    ... 18.2% complete.
+2026-12-11 15:13:07,813 INFO    ... 19.5% complete.
+2026-12-11 15:13:23,284 INFO    ... 20.8% complete.
+2026-12-11 15:13:38,914 INFO    ... 22.1% complete.
+2026-12-11 15:13:55,311 INFO    ... 23.4% complete.
+2026-12-11 15:14:11,317 INFO    ... 24.7% complete.
+2026-12-11 15:14:26,386 INFO    ... 26.0% complete.
+2026-12-11 15:14:38,189 INFO    ... 27.3% complete.
+2026-12-11 15:14:51,378 INFO    ... 28.6% complete.
+2026-12-11 15:15:04,499 INFO    ... 29.9% complete.
+2026-12-11 15:15:17,390 INFO    ... 31.2% complete.
+2026-12-11 15:15:30,449 INFO    ... 32.6% complete.
+2026-12-11 15:15:43,420 INFO    ... 33.9% complete.
+2026-12-11 15:15:56,628 INFO    ... 35.2% complete.
+2026-12-11 15:16:10,062 INFO    ... 36.5% complete.
+2026-12-11 15:16:23,572 INFO    ... 37.8% complete.
+2026-12-11 15:16:37,175 INFO    ... 39.1% complete.
+2026-12-11 15:16:50,812 INFO    ... 40.4% complete.
+2026-12-11 15:17:04,503 INFO    ... 41.7% complete.
+2026-12-11 15:17:18,415 INFO    ... 43.0% complete.
+2026-12-11 15:17:32,321 INFO    ... 44.3% complete.
+2026-12-11 15:17:46,176 INFO    ... 45.6% complete.
+2026-12-11 15:18:00,114 INFO    ... 46.9% complete.
+2026-12-11 15:18:14,231 INFO    ... 48.2% complete.
+2026-12-11 15:18:28,352 INFO    ... 49.5% complete.
+2026-12-11 15:18:42,376 INFO    ... 50.8% complete.
+2026-12-11 15:18:56,122 INFO    ... 52.1% complete.
+2026-12-11 15:19:09,786 INFO    ... 53.4% complete.
+2026-12-11 15:19:23,659 INFO    ... 54.7% complete.
+2026-12-11 15:19:37,804 INFO    ... 56.0% complete.
+2026-12-11 15:19:51,841 INFO    ... 57.3% complete.
+2026-12-11 15:20:06,054 INFO    ... 58.6% complete.
+2026-12-11 15:20:20,076 INFO    ... 59.9% complete.
+2026-12-11 15:20:33,756 INFO    ... 61.2% complete.
+2026-12-11 15:20:47,650 INFO    ... 62.5% complete.
+2026-12-11 15:21:01,419 INFO    ... 63.8% complete.
+2026-12-11 15:21:06,525 INFO    ... 65.1% complete.
+2026-12-11 15:21:11,559 INFO    ... 66.4% complete.
+2026-12-11 15:21:22,546 INFO    ... 67.7% complete.
+2026-12-11 15:21:33,972 INFO    ... 69.0% complete.
+2026-12-11 15:21:45,655 INFO    ... 70.3% complete.
+2026-12-11 15:21:57,561 INFO    ... 71.6% complete.
+2026-12-11 15:22:09,779 INFO    ... 72.9% complete.
+2026-12-11 15:22:21,855 INFO    ... 74.2% complete.
+2026-12-11 15:22:34,124 INFO    ... 75.5% complete.
+2026-12-11 15:22:46,548 INFO    ... 76.8% complete.
+2026-12-11 15:22:59,003 INFO    ... 78.1% complete.
+2026-12-11 15:23:11,511 INFO    ... 79.4% complete.
+2026-12-11 15:23:23,989 INFO    ... 80.7% complete.
+2026-12-11 15:23:36,606 INFO    ... 82.0% complete.
+2026-12-11 15:23:49,148 INFO    ... 83.3% complete.
+2026-12-11 15:24:01,550 INFO    ... 84.6% complete.
+2026-12-11 15:24:14,066 INFO    ... 85.9% complete.
+2026-12-11 15:24:26,933 INFO    ... 87.2% complete.
+2026-12-11 15:24:39,817 INFO    ... 88.5% complete.
+2026-12-11 15:24:52,862 INFO    ... 89.8% complete.
+2026-12-11 15:25:06,012 INFO    ... 91.1% complete.
+2026-12-11 15:25:19,153 INFO    ... 92.4% complete.
+2026-12-11 15:25:32,101 INFO    ... 93.8% complete.
+2026-12-11 15:25:45,041 INFO    ... 95.1% complete.
+2026-12-11 15:25:58,027 INFO    ... 96.4% complete.
+2026-12-11 15:26:10,942 INFO    ... 97.7% complete.
+2026-12-11 15:26:23,871 INFO    ... 99.0% complete.
+2026-12-11 15:26:33,852 INFO    ... 100.0% complete.
+2026-12-11 15:26:33,853 INFO    Exposure map (1035.1 s): 1.622e+08 cm^2 s sr total, min=2.39e+04 max=8.045e+04
+2026-12-11 15:26:33,853 INFO    Using configuration file at /gpfs/automountdir/gpfs/scratch/guiriecgrp/g24626294/cosi/cosipy_analysis/imagedeconvolution_parfile.yml
+2026-12-11 15:26:33,862 INFO    #### Initialization Starts ####
+2026-12-11 15:26:33,862 INFO    << Instantiating the model class AllSkyImage >>
+2026-12-11 15:26:33,863 INFO    coordinate: galactic
+energy_edges:
+  unit: keV
+  value:
+  - 509.0
+  - 513.0
+nside: 16
+scheme: ring
+unit: cm-2 s-1 sr-1
+
+2026-12-11 15:26:33,864 INFO    << Setting initial values of the created model object >>
+2026-12-11 15:26:33,865 INFO    algorithm: flat
+parameter:
+  unit: cm-2 s-1 sr-1
+  value:
+  - 0.0001
+
+2026-12-11 15:26:33,865 INFO    << Registering the deconvolution algorithm >>
+2026-12-11 15:26:33,866 INFO    algorithm: RLadvanced
+parameter:
+  acceleration:
+    accel_factor_max: 1.25
+    activate: true
+  background_normalization_optimization:
+    activate: true
+  iteration_max: 20
+  minimum_flux:
+    unit: cm-2 s-1 sr-1
+    value: 0.0
+  response_weighting:
+    activate: true
+    index: 0.5
+  stopping_criteria:
+    statistics: log-likelihood
+    threshold: 0.01
+
+2026-12-11 15:26:33,867 INFO    #### Initialization Finished ####
+2026-12-11 15:26:33,867 INFO    Running the deconvolution ...
+2026-12-11 15:26:33,867 INFO    #### Image Deconvolution Starts ####
+2026-12-11 15:26:33,867 INFO    << Initialization >>
+2026-12-11 15:26:33,867 INFO    [RichardsonLucyAdvanced]
+2026-12-11 15:26:33,867 INFO      iteration_max: 20
+2026-12-11 15:26:33,867 INFO      minimum_flux: 0.0 1 / (s sr cm2)
+2026-12-11 15:26:33,867 INFO      save_results: False
+2026-12-11 15:26:33,867 INFO      bkg_norm_optimization_enabled: True
+2026-12-11 15:26:33,867 INFO      dict_bkg_norm_range: {}
+2026-12-11 15:26:33,867 INFO      acceleration_enabled: True
+2026-12-11 15:26:33,867 INFO      accelerator_parameter: {'activate': True, 'accel_factor_max': 1.25}
+2026-12-11 15:26:33,867 INFO      response_weighting_enabled: True
+2026-12-11 15:26:33,867 INFO      response_weighting_index: 0.5
+2026-12-11 15:26:33,867 INFO      smoothing_enabled: False
+2026-12-11 15:26:33,867 INFO      stopping_criteria_statistics: log-likelihood
+2026-12-11 15:26:33,867 INFO      stopping_criteria_threshold: 0.01
+2026-12-11 15:26:33,867 INFO    [Response weighting filter created (index=0.5)]
+2026-12-11 15:26:33,868 INFO    [MaxStepAccelerator]
+  accel_factor_max: 1.25
+  accel_bkg_norm: False
+2026-12-11 15:26:33,868 INFO    [Accelerator 'MaxStep' created]
+  0%|          | 0/20 [00:00<?, ?it/s]2026-12-11 15:26:33,870 INFO    ## Iteration 1/20 ##
+2026-12-11 15:26:33,870 INFO    << Pre-processing >>
+2026-12-11 15:26:34,298 INFO    The expected count histograms were calculated with the initial model map.
+2026-12-11 15:26:34,298 INFO    << Processing Core>>
+2026-12-11 15:26:34,704 INFO    << Post-processing >>
+2026-12-11 15:26:35,509 INFO    << Registering Result >>
+2026-12-11 15:26:35,509 INFO    background_normalization: {}
+2026-12-11 15:26:35,509 INFO    log-likelihood: [-463596.2199123688]
+2026-12-11 15:26:35,509 INFO    accel_factor: 1.25
+2026-12-11 15:26:35,509 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:35,509 INFO    -> Continue
+  5%|▌         | 1/20 [00:01<00:31,  1.64s/it]2026-12-11 15:26:35,513 INFO    ## Iteration 2/20 ##
+2026-12-11 15:26:35,513 INFO    << Pre-processing >>
+2026-12-11 15:26:35,513 INFO    << Processing Core>>
+2026-12-11 15:26:35,913 INFO    << Post-processing >>
+2026-12-11 15:26:36,768 INFO    << Registering Result >>
+2026-12-11 15:26:36,769 INFO    background_normalization: {}
+2026-12-11 15:26:36,769 INFO    log-likelihood: [-456587.27904173103]
+2026-12-11 15:26:36,769 INFO    accel_factor: 1.25
+2026-12-11 15:26:36,769 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:36,769 INFO    -> Continue
+ 10%|█         | 2/20 [00:02<00:25,  1.42s/it]2026-12-11 15:26:36,769 INFO    ## Iteration 3/20 ##
+2026-12-11 15:26:36,769 INFO    << Pre-processing >>
+2026-12-11 15:26:36,769 INFO    << Processing Core>>
+2026-12-11 15:26:37,187 INFO    << Post-processing >>
+2026-12-11 15:26:37,940 INFO    << Registering Result >>
+2026-12-11 15:26:37,941 INFO    background_normalization: {}
+2026-12-11 15:26:37,941 INFO    log-likelihood: [-452965.1639836747]
+2026-12-11 15:26:37,941 INFO    accel_factor: 1.25
+2026-12-11 15:26:37,941 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:37,941 INFO    -> Continue
+ 15%|█▌        | 3/20 [00:04<00:22,  1.30s/it]2026-12-11 15:26:37,941 INFO    ## Iteration 4/20 ##
+2026-12-11 15:26:37,941 INFO    << Pre-processing >>
+2026-12-11 15:26:37,942 INFO    << Processing Core>>
+2026-12-11 15:26:38,347 INFO    << Post-processing >>
+2026-12-11 15:26:39,159 INFO    << Registering Result >>
+2026-12-11 15:26:39,160 INFO    background_normalization: {}
+2026-12-11 15:26:39,160 INFO    log-likelihood: [-450776.15595473244]
+2026-12-11 15:26:39,160 INFO    accel_factor: 1.25
+2026-12-11 15:26:39,160 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:39,160 INFO    -> Continue
+ 20%|██        | 4/20 [00:05<00:20,  1.27s/it]2026-12-11 15:26:39,160 INFO    ## Iteration 5/20 ##
+2026-12-11 15:26:39,160 INFO    << Pre-processing >>
+2026-12-11 15:26:39,161 INFO    << Processing Core>>
+2026-12-11 15:26:39,532 INFO    << Post-processing >>
+2026-12-11 15:26:40,293 INFO    << Registering Result >>
+2026-12-11 15:26:40,293 INFO    background_normalization: {}
+2026-12-11 15:26:40,293 INFO    log-likelihood: [-449379.64548654685]
+2026-12-11 15:26:40,293 INFO    accel_factor: 1.25
+2026-12-11 15:26:40,293 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:40,293 INFO    -> Continue
+ 25%|██▌       | 5/20 [00:06<00:18,  1.22s/it]2026-12-11 15:26:40,293 INFO    ## Iteration 6/20 ##
+2026-12-11 15:26:40,293 INFO    << Pre-processing >>
+2026-12-11 15:26:40,293 INFO    << Processing Core>>
+2026-12-11 15:26:40,703 INFO    << Post-processing >>
+2026-12-11 15:26:41,482 INFO    << Registering Result >>
+2026-12-11 15:26:41,483 INFO    background_normalization: {}
+2026-12-11 15:26:41,483 INFO    log-likelihood: [-448459.3567945815]
+2026-12-11 15:26:41,483 INFO    accel_factor: 1.25
+2026-12-11 15:26:41,483 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:41,483 INFO    -> Continue
+ 30%|███       | 6/20 [00:07<00:16,  1.21s/it]2026-12-11 15:26:41,483 INFO    ## Iteration 7/20 ##
+2026-12-11 15:26:41,483 INFO    << Pre-processing >>
+2026-12-11 15:26:41,483 INFO    << Processing Core>>
+2026-12-11 15:26:41,906 INFO    << Post-processing >>
+2026-12-11 15:26:42,647 INFO    << Registering Result >>
+2026-12-11 15:26:42,647 INFO    background_normalization: {}
+2026-12-11 15:26:42,647 INFO    log-likelihood: [-447837.30840995023]
+2026-12-11 15:26:42,647 INFO    accel_factor: 1.25
+2026-12-11 15:26:42,647 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:42,648 INFO    -> Continue
+ 35%|███▌      | 7/20 [00:08<00:15,  1.20s/it]2026-12-11 15:26:42,648 INFO    ## Iteration 8/20 ##
+2026-12-11 15:26:42,648 INFO    << Pre-processing >>
+2026-12-11 15:26:42,648 INFO    << Processing Core>>
+2026-12-11 15:26:42,987 INFO    << Post-processing >>
+2026-12-11 15:26:43,707 INFO    << Registering Result >>
+2026-12-11 15:26:43,707 INFO    background_normalization: {}
+2026-12-11 15:26:43,707 INFO    log-likelihood: [-447406.7749631983]
+2026-12-11 15:26:43,707 INFO    accel_factor: 1.25
+2026-12-11 15:26:43,707 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:43,707 INFO    -> Continue
+ 40%|████      | 8/20 [00:09<00:13,  1.15s/it]2026-12-11 15:26:43,707 INFO    ## Iteration 9/20 ##
+2026-12-11 15:26:43,707 INFO    << Pre-processing >>
+2026-12-11 15:26:43,707 INFO    << Processing Core>>
+2026-12-11 15:26:44,108 INFO    << Post-processing >>
+2026-12-11 15:26:44,841 INFO    << Registering Result >>
+2026-12-11 15:26:44,841 INFO    background_normalization: {}
+2026-12-11 15:26:44,841 INFO    log-likelihood: [-447101.5291592204]
+2026-12-11 15:26:44,841 INFO    accel_factor: 1.25
+2026-12-11 15:26:44,841 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:44,841 INFO    -> Continue
+ 45%|████▌     | 9/20 [00:10<00:12,  1.15s/it]2026-12-11 15:26:44,841 INFO    ## Iteration 10/20 ##
+2026-12-11 15:26:44,841 INFO    << Pre-processing >>
+2026-12-11 15:26:44,841 INFO    << Processing Core>>
+2026-12-11 15:26:45,226 INFO    << Post-processing >>
+2026-12-11 15:26:45,933 INFO    << Registering Result >>
+2026-12-11 15:26:45,934 INFO    background_normalization: {}
+2026-12-11 15:26:45,934 INFO    log-likelihood: [-446879.66511644574]
+2026-12-11 15:26:45,934 INFO    accel_factor: 1.25
+2026-12-11 15:26:45,934 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:45,935 INFO    -> Continue
+ 50%|█████     | 10/20 [00:12<00:11,  1.13s/it]2026-12-11 15:26:45,935 INFO    ## Iteration 11/20 ##
+2026-12-11 15:26:45,935 INFO    << Pre-processing >>
+2026-12-11 15:26:45,935 INFO    << Processing Core>>
+2026-12-11 15:26:46,292 INFO    << Post-processing >>
+2026-12-11 15:26:47,017 INFO    << Registering Result >>
+2026-12-11 15:26:47,018 INFO    background_normalization: {}
+2026-12-11 15:26:47,018 INFO    log-likelihood: [-446714.2912171555]
+2026-12-11 15:26:47,018 INFO    accel_factor: 1.25
+2026-12-11 15:26:47,018 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:47,018 INFO    -> Continue
+ 55%|█████▌    | 11/20 [00:13<00:10,  1.12s/it]2026-12-11 15:26:47,018 INFO    ## Iteration 12/20 ##
+2026-12-11 15:26:47,018 INFO    << Pre-processing >>
+2026-12-11 15:26:47,018 INFO    << Processing Core>>
+2026-12-11 15:26:47,376 INFO    << Post-processing >>
+2026-12-11 15:26:48,067 INFO    << Registering Result >>
+2026-12-11 15:26:48,067 INFO    background_normalization: {}
+2026-12-11 15:26:48,067 INFO    log-likelihood: [-446587.9173632829]
+2026-12-11 15:26:48,067 INFO    accel_factor: 1.25
+2026-12-11 15:26:48,067 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:48,067 INFO    -> Continue
+ 60%|██████    | 12/20 [00:14<00:08,  1.10s/it]2026-12-11 15:26:48,067 INFO    ## Iteration 13/20 ##
+2026-12-11 15:26:48,067 INFO    << Pre-processing >>
+2026-12-11 15:26:48,067 INFO    << Processing Core>>
+2026-12-11 15:26:48,431 INFO    << Post-processing >>
+2026-12-11 15:26:49,132 INFO    << Registering Result >>
+2026-12-11 15:26:49,132 INFO    background_normalization: {}
+2026-12-11 15:26:49,132 INFO    log-likelihood: [-446489.0043786109]
+2026-12-11 15:26:49,132 INFO    accel_factor: 1.25
+2026-12-11 15:26:49,132 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:49,132 INFO    -> Continue
+ 65%|██████▌   | 13/20 [00:15<00:07,  1.09s/it]2026-12-11 15:26:49,132 INFO    ## Iteration 14/20 ##
+2026-12-11 15:26:49,132 INFO    << Pre-processing >>
+2026-12-11 15:26:49,132 INFO    << Processing Core>>
+2026-12-11 15:26:49,516 INFO    << Post-processing >>
+2026-12-11 15:26:50,208 INFO    << Registering Result >>
+2026-12-11 15:26:50,208 INFO    background_normalization: {}
+2026-12-11 15:26:50,208 INFO    log-likelihood: [-446409.82337642816]
+2026-12-11 15:26:50,208 INFO    accel_factor: 1.25
+2026-12-11 15:26:50,208 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:50,209 INFO    -> Continue
+ 70%|███████   | 14/20 [00:16<00:06,  1.08s/it]2026-12-11 15:26:50,209 INFO    ## Iteration 15/20 ##
+2026-12-11 15:26:50,209 INFO    << Pre-processing >>
+2026-12-11 15:26:50,209 INFO    << Processing Core>>
+2026-12-11 15:26:50,576 INFO    << Post-processing >>
+2026-12-11 15:26:51,311 INFO    << Registering Result >>
+2026-12-11 15:26:51,312 INFO    background_normalization: {}
+2026-12-11 15:26:51,312 INFO    log-likelihood: [-446345.1167487986]
+2026-12-11 15:26:51,312 INFO    accel_factor: 1.25
+2026-12-11 15:26:51,312 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:51,312 INFO    -> Continue
+ 75%|███████▌  | 15/20 [00:17<00:05,  1.09s/it]2026-12-11 15:26:51,312 INFO    ## Iteration 16/20 ##
+2026-12-11 15:26:51,312 INFO    << Pre-processing >>
+2026-12-11 15:26:51,312 INFO    << Processing Core>>
+2026-12-11 15:26:51,697 INFO    << Post-processing >>
+2026-12-11 15:26:52,481 INFO    << Registering Result >>
+2026-12-11 15:26:52,481 INFO    background_normalization: {}
+2026-12-11 15:26:52,481 INFO    log-likelihood: [-446291.25178051693]
+2026-12-11 15:26:52,481 INFO    accel_factor: 1.25
+2026-12-11 15:26:52,481 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:52,481 INFO    -> Continue
+ 80%|████████  | 16/20 [00:18<00:04,  1.11s/it]2026-12-11 15:26:52,481 INFO    ## Iteration 17/20 ##
+2026-12-11 15:26:52,481 INFO    << Pre-processing >>
+2026-12-11 15:26:52,481 INFO    << Processing Core>>
+2026-12-11 15:26:52,866 INFO    << Post-processing >>
+2026-12-11 15:26:53,614 INFO    << Registering Result >>
+2026-12-11 15:26:53,631 INFO    background_normalization: {}
+2026-12-11 15:26:53,631 INFO    log-likelihood: [-446245.67881749733]
+2026-12-11 15:26:53,632 INFO    accel_factor: 1.25
+2026-12-11 15:26:53,632 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:53,632 INFO    -> Continue
+ 85%|████████▌ | 17/20 [00:19<00:03,  1.12s/it]2026-12-11 15:26:53,632 INFO    ## Iteration 18/20 ##
+2026-12-11 15:26:53,632 INFO    << Pre-processing >>
+2026-12-11 15:26:53,632 INFO    << Processing Core>>
+2026-12-11 15:26:54,027 INFO    << Post-processing >>
+2026-12-11 15:26:54,792 INFO    << Registering Result >>
+2026-12-11 15:26:54,792 INFO    background_normalization: {}
+2026-12-11 15:26:54,793 INFO    log-likelihood: [-446206.5795210178]
+2026-12-11 15:26:54,793 INFO    accel_factor: 1.25
+2026-12-11 15:26:54,793 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:54,793 INFO    -> Continue
+ 90%|█████████ | 18/20 [00:20<00:02,  1.14s/it]2026-12-11 15:26:54,793 INFO    ## Iteration 19/20 ##
+2026-12-11 15:26:54,793 INFO    << Pre-processing >>
+2026-12-11 15:26:54,793 INFO    << Processing Core>>
+2026-12-11 15:26:55,188 INFO    << Post-processing >>
+2026-12-11 15:26:55,932 INFO    << Registering Result >>
+2026-12-11 15:26:55,932 INFO    background_normalization: {}
+2026-12-11 15:26:55,932 INFO    log-likelihood: [-446172.6352954027]
+2026-12-11 15:26:55,932 INFO    accel_factor: 1.25
+2026-12-11 15:26:55,932 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:55,932 INFO    -> Continue
+ 95%|█████████▌| 19/20 [00:22<00:01,  1.14s/it]2026-12-11 15:26:55,933 INFO    ## Iteration 20/20 ##
+2026-12-11 15:26:55,933 INFO    << Pre-processing >>
+2026-12-11 15:26:55,933 INFO    << Processing Core>>
+2026-12-11 15:26:56,312 INFO    << Post-processing >>
+2026-12-11 15:26:57,057 INFO    << Registering Result >>
+2026-12-11 15:26:57,058 INFO    background_normalization: {}
+2026-12-11 15:26:57,058 INFO    log-likelihood: [-446142.87285431876]
+2026-12-11 15:26:57,058 INFO    accel_factor: 1.25
+2026-12-11 15:26:57,058 INFO    << Checking Stopping Criteria >>
+2026-12-11 15:26:57,058 INFO    -> Stop
+100%|██████████| 20/20 [00:23<00:00,  1.13s/it]100%|██████████| 20/20 [00:23<00:00,  1.16s/it]
+2026-12-11 15:26:57,058 INFO    << Finalization >>
+2026-12-11 15:26:57,058 INFO    #### Image Deconvolution Finished ####
+2026-12-11 15:26:57,058 INFO    ... 20 iteration(s) in 23.2 s
+2026-12-11 15:26:57,451 INFO    
+2026-12-11 15:26:57,452 INFO     iter         <N_tot>     log-likelihood
+2026-12-11 15:26:57,452 INFO    -----------------------------------------
+2026-12-11 15:26:57,845 INFO        1        49,048.0        -463,596.22
+2026-12-11 15:26:58,201 INFO        2        48,303.8        -456,587.28
+2026-12-11 15:26:58,556 INFO        3        49,096.3        -452,965.16
+2026-12-11 15:26:58,914 INFO        4        49,448.0        -450,776.16
+2026-12-11 15:26:59,274 INFO        5        49,642.1        -449,379.65
+2026-12-11 15:26:59,635 INFO        6        49,752.6        -448,459.36
+2026-12-11 15:27:00,017 INFO        7        49,816.7        -447,837.31
+2026-12-11 15:27:00,408 INFO        8        49,854.9        -447,406.77
+2026-12-11 15:27:00,782 INFO        9        49,878.2        -447,101.53
+2026-12-11 15:27:01,140 INFO       10        49,892.8        -446,879.67
+2026-12-11 15:27:01,511 INFO       11        49,902.0        -446,714.29
+2026-12-11 15:27:01,878 INFO       12        49,908.0        -446,587.92
+2026-12-11 15:27:02,223 INFO       13        49,911.9        -446,489.00
+2026-12-11 15:27:02,614 INFO       14        49,914.3        -446,409.82
+2026-12-11 15:27:02,988 INFO       15        49,915.8        -446,345.12
+2026-12-11 15:27:03,346 INFO       16        49,916.6        -446,291.25
+2026-12-11 15:27:03,681 INFO       17        49,917.0        -446,245.68
+2026-12-11 15:27:04,016 INFO       18        49,917.2        -446,206.58
+2026-12-11 15:27:04,361 INFO       19        49,917.1        -446,172.64
+2026-12-11 15:27:04,704 INFO       20        49,917.0        -446,142.87
+2026-12-11 15:27:04,704 INFO    
+2026-12-11 15:27:04,704 INFO    log-likelihood is monotonically non-decreasing: OK
+2026-12-11 15:27:04,704 INFO    <N_tot> converged to 49917.0 against 50000 observed events (ratio 0.998)
+2026-12-11 15:27:04,704 INFO    final model: min=2.27e-06 max=0.0847 mean=0.0003733 1 / (s sr cm2)
+2026-12-11 15:27:12,556 INFO    Writing 20 iteration images to /scratch/guiriecgrp/g24626294/cosi/results/ns16_e509-513_E511_n50000_t1_j139071263/iterations (per-frame, log colour scale, 2.27e-06 to 0.0847 1 / (s sr cm2))
+2026-12-11 15:27:23,165 INFO    Results written to /scratch/guiriecgrp/g24626294/cosi/results/ns16_e509-513_E511_n50000_t1_j139071263
+2026-12-11T15:27:24-05:00 exit 0

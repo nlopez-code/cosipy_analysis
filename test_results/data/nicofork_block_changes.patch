@@ -1,0 +1,291 @@
+diff --git a/cosipy/interfaces/unbinned_image_data_interface_mono.py b/cosipy/interfaces/unbinned_image_data_interface_mono.py
+index dc8be98..ed90bfa 100644
+--- a/cosipy/interfaces/unbinned_image_data_interface_mono.py
++++ b/cosipy/interfaces/unbinned_image_data_interface_mono.py
+@@ -431,24 +431,73 @@ class UnbinnedImageDataInterfaceMono(ImageDeconvolutionDataInterfaceBase):
+         )
+ 
+         matrix = np.zeros((self._npix, self._n_events), dtype=float)
++        self._fill_response_rows(matrix, 0)
++
++        return matrix
++
++    def build_response_block(self, start, stop):
++        """Rows ``start:stop`` of :attr:`response_matrix`, shape ``(stop - start, n_events)``.
++
++        Every row (pixel) of the sky response is computed independently of
++        the others, so the matrix can be built in blocks -- in separate
++        processes or batch jobs -- and assembled in row order to give exactly
++        :attr:`response_matrix`.  Pass the assembled matrix back through the
++        ``response_matrix`` argument of the constructor.
++
++        This does not build or cache the full matrix.
++
++        Parameters
++        ----------
++        start, stop : int
++            Pixel range, with Python slice semantics (``stop`` excluded;
++            negative values count from the end; out-of-range values are
++            clipped).
++
++        Returns
++        -------
++        numpy.ndarray
++            float64 array of shape ``(stop - start, n_events)``.
++        """
++
++        start, stop, _ = slice(start, stop).indices(self._npix)
++        block = np.zeros((max(stop - start, 0), self._n_events), dtype=float)
++
++        logger.info(
++            "Building sky response rows %d:%d of %d x %d events (%.2f GB)...",
++            start,
++            stop,
++            self._npix,
++            self._n_events,
++            block.nbytes / 1024**3,
++        )
++
++        self._fill_response_rows(block, start)
++
++        return block
++
++    def _fill_response_rows(self, out, start):
++        """Fill ``out`` (shape ``(nrows, n_events)``) with rows ``start:start + nrows``."""
++
++        nrows = len(out)
++
++        for i in range(nrows):
++            j = start + i
++            v_att, v_gcrs = self._att_vecs[j], self._gcrs_vecs[j]
+ 
+-        for j, (v_att, v_gcrs) in enumerate(zip(self._att_vecs, self._gcrs_vecs)):
+             photons = self._photons_from_direction(self._rot_to_sc @ v_att)
+ 
+-            matrix[j, :] = asarray(
++            out[i, :] = asarray(
+                 self._irf.differential_effective_area_cm2(photons, self._events),
+                 np.float64,
+             )
+-            matrix[j, :] *= self._event_live_fraction
++            out[i, :] *= self._event_live_fraction
+ 
+             if self._earth_occultation:
+                 occluded = self._sc_at_events._get_earth_occ(v_gcrs)[self._event_time_index]
+-                matrix[j, occluded] = 0.0
++                out[i, occluded] = 0.0
+ 
+-            if (j + 1) % 100 == 0 or (j + 1) == self._npix:
+-                logger.info("... %.1f%% complete.", 100.0 * (j + 1) / self._npix)
+-
+-        return matrix
++            if (i + 1) % 100 == 0 or (i + 1) == nrows:
++                logger.info("... %.1f%% complete.", 100.0 * (i + 1) / nrows)
+ 
+     def _photons_from_direction(self, v_sc):
+         """Photon list arriving from the given directions in the spacecraft frame.
+@@ -505,6 +554,55 @@ class UnbinnedImageDataInterfaceMono(ImageDeconvolutionDataInterfaceBase):
+ 
+         logger.info("Integrating the exposure map over the spacecraft history...")
+ 
++        exposure = self._integrate_exposure(0, self._npix, n_time_samples)
++
++        return Histogram(
++            self._model_axes,
++            contents=exposure.reshape(self._npix, 1),
++            copy_contents=False,
++        )
++
++    def build_exposure_block(self, start, stop):
++        """Exposure of pixels ``start:stop`` in cm^2 s sr, shape ``(stop - start,)``.
++
++        Like the rows of :attr:`response_matrix`, the exposure of each pixel
++        is independent of the others, so it can be integrated in blocks -- in
++        separate processes or batch jobs -- and concatenated in pixel order.
++        Pass the result back through the ``exposure_map`` argument of the
++        constructor.
++
++        This is the exposure over the whole history, *not* scaled by
++        ``event_fraction``: the constructor applies that to a supplied
++        ``exposure_map``.  It does not build or cache :attr:`exposure_map`.
++
++        Parameters
++        ----------
++        start, stop : int
++            Pixel range, with Python slice semantics (``stop`` excluded;
++            negative values count from the end; out-of-range values are
++            clipped).
++
++        Returns
++        -------
++        numpy.ndarray
++            float64 array of shape ``(stop - start,)``.
++        """
++
++        start, stop, _ = slice(start, stop).indices(self._npix)
++        stop = max(stop, start)
++
++        logger.info(
++            "Integrating the exposure of pixels %d:%d of %d over the spacecraft history...",
++            start,
++            stop,
++            self._npix,
++        )
++
++        return self._integrate_exposure(start, stop, self._n_time_samples)
++
++    def _integrate_exposure(self, first, last, n_time_samples):
++        """Exposure of pixels ``first:last`` in cm^2 s sr, as a float64 array."""
++
+         sc = self._sc_history
+         n_intervals = sc.nintervals
+ 
+@@ -546,12 +644,12 @@ class UnbinnedImageDataInterfaceMono(ImageDeconvolutionDataInterfaceBase):
+             if chunk_starts is not None:
+                 livetime = np.add.reduceat(livetime, chunk_starts)
+ 
+-        exposure = np.empty(self._npix, dtype=float)
++        exposure = np.empty(last - first, dtype=float)
+         cache_earth_occ = sc.cache_earth_occ
+         sc.cache_earth_occ = True
+         try:
+-            for start in range(0, self._npix, block):
+-                stop = min(start + block, self._npix)
++            for start in range(first, last, block):
++                stop = min(start + block, last)
+ 
+                 # v_sc[t, j] = rot_intervals[t] @ att_vecs[j]
+                 v_sc = np.einsum(
+@@ -572,19 +670,17 @@ class UnbinnedImageDataInterfaceMono(ImageDeconvolutionDataInterfaceBase):
+                             visible = np.add.reduceat(visible, chunk_starts)
+                     else:
+                         visible = livetime
+-                    exposure[j] = aeff[:, j - start] @ visible  # cm^2 s
++                    exposure[j - first] = aeff[:, j - start] @ visible  # cm^2 s
+ 
+-                logger.info("... %.1f%% complete.", 100.0 * stop / self._npix)
++                logger.info(
++                    "... %.1f%% complete.", 100.0 * (stop - first) / max(last - first, 1)
++                )
+         finally:
+             sc.cache_earth_occ = cache_earth_occ
+ 
+         exposure *= self._pixarea  # cm^2 s sr
+ 
+-        return Histogram(
+-            self._model_axes,
+-            contents=exposure.reshape(self._npix, 1),
+-            copy_contents=False,
+-        )
++        return exposure
+ 
+     # ------------------------------------------------------------------
+     # Background models
+diff --git a/tests/interfaces/test_unbinned_image_data_interface_mono.py b/tests/interfaces/test_unbinned_image_data_interface_mono.py
+index 9079299..6612c38 100644
+--- a/tests/interfaces/test_unbinned_image_data_interface_mono.py
++++ b/tests/interfaces/test_unbinned_image_data_interface_mono.py
+@@ -388,6 +388,103 @@ def test_precomputed_response_matrix_skips_the_irf():
+     assert irf.energies == []  # neither the response nor the exposure was rebuilt
+ 
+ 
++@pytest.mark.parametrize("earth_occultation", [True, False])
++def test_response_blocks_assemble_to_the_full_matrix(earth_occultation):
++    # Blocks of uneven size, including an empty one, cover every pixel once.
++    live_fraction = np.linspace(0.5, 1.0, N_INTERVALS)
++    sc_history = make_history(live_fraction=live_fraction)
++    events = make_events(sc_history)
++
++    full = make_interface(sc_history, events, earth_occultation=earth_occultation)
++    blocked = make_interface(sc_history, events, earth_occultation=earth_occultation)
++
++    edges = [0, 5, 5, 17, NPIX]
++    blocks = [blocked.build_response_block(a, b) for a, b in zip(edges[:-1], edges[1:])]
++
++    assert [len(b) for b in blocks] == [5, 0, 12, NPIX - 17]
++    assembled = np.concatenate(blocks)
++    np.testing.assert_array_equal(assembled, full.response_matrix)
++
++    # Building blocks does not build (or cache) the full matrix ...
++    assert blocked._response_matrix is None
++
++    # ... and the assembled matrix goes back in through the constructor.
++    reused = make_interface(sc_history, events, response_matrix=assembled,
++                            earth_occultation=earth_occultation)
++    np.testing.assert_array_equal(reused.response_matrix, full.response_matrix)
++
++
++def test_response_block_uses_slice_semantics():
++    sc_history = make_history()
++    events = make_events(sc_history)
++    interface = make_interface(sc_history, events)
++
++    np.testing.assert_array_equal(
++        interface.build_response_block(-3, None),
++        interface.response_matrix[-3:],
++    )
++    assert interface.build_response_block(NPIX, NPIX + 10).shape == (0, events.nevents)
++
++
++@pytest.mark.parametrize("earth_occultation", [True, False])
++@pytest.mark.parametrize("n_time_samples", [5000, 7])
++def test_exposure_blocks_assemble_to_the_full_exposure(earth_occultation, n_time_samples):
++    # Blocks of uneven size, including an empty one, cover every pixel once.
++    # The Earth sits on +x so that some pixels are occulted.
++    live_fraction = np.linspace(0.5, 1.0, N_INTERVALS)
++    sc_history = make_history(live_fraction=live_fraction)
++    events = make_events(sc_history)
++    kwargs = dict(earth_occultation=earth_occultation, n_time_samples=n_time_samples,
++                  event_fraction=0.25)
++
++    full = make_interface(sc_history, events, **kwargs)
++    blocked = make_interface(sc_history, events, **kwargs)
++
++    edges = [0, 5, 5, 17, NPIX]
++    blocks = [blocked.build_exposure_block(a, b) for a, b in zip(edges[:-1], edges[1:])]
++
++    assert [len(b) for b in blocks] == [5, 0, 12, NPIX - 17]
++    assembled = np.concatenate(blocks)
++
++    # Unscaled by event_fraction: the whole-history exposure.
++    whole = np.asarray(full._build_exposure_map(n_time_samples).contents)[:, 0]
++    np.testing.assert_allclose(assembled, whole, rtol=1e-12)
++
++    # Building blocks does not build (or cache) the exposure map ...
++    assert blocked._exposure_map is None
++
++    # ... and the assembled exposure goes back in through the constructor,
++    # which applies event_fraction to it as it does to the one it builds.
++    reused = make_interface(sc_history, events, exposure_map=assembled, **kwargs)
++    np.testing.assert_allclose(
++        reused.exposure_map.contents, full.exposure_map.contents, rtol=1e-12
++    )
++
++
++@pytest.mark.parametrize("max_photons", [1, 100])
++def test_exposure_blocks_do_not_depend_on_batching(monkeypatch, max_photons):
++    # A block that starts mid-way through an IRF batch of the full map.
++    sc_history = make_history(location_axis=(0.0, 0.0, 1.0))
++    interface = make_interface(sc_history, make_events(sc_history))
++    whole = np.asarray(interface._build_exposure_map(N_INTERVALS).contents)[:, 0]
++
++    monkeypatch.setattr(
++        "cosipy.interfaces.unbinned_image_data_interface_mono._MAX_PHOTONS_PER_CALL",
++        max_photons,
++    )
++    np.testing.assert_allclose(interface.build_exposure_block(3, 20), whole[3:20], rtol=1e-12)
++
++
++def test_exposure_block_uses_slice_semantics():
++    sc_history = make_history()
++    interface = make_interface(sc_history, make_events(sc_history))
++    whole = np.asarray(interface._build_exposure_map(interface._n_time_samples).contents)[:, 0]
++
++    np.testing.assert_allclose(interface.build_exposure_block(-3, None), whole[-3:], rtol=1e-12)
++    assert interface.build_exposure_block(NPIX, NPIX + 10).shape == (0,)
++    assert interface.build_exposure_block(10, 4).shape == (0,)
++
++
+ def test_events_in_dead_intervals_warn(caplog):
+     live_fraction = np.ones(N_INTERVALS)
+     live_fraction[0] = 0.0
