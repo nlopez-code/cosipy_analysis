@@ -1,0 +1,60 @@
+TEST:     Interface unit tests on unbinned-mpi (block changes + MPI interface)
+DATE:     2026-12-11
+STATUS:   PASS
+
+PURPOSE
+  The response/exposure block changes moved off the open-PR branch
+  add-unbinned-interface onto unbinned-mpi, which Nico rebased onto the PR
+  (5606e90) so that _mono is the module name. Checks that the block code
+  merges correctly with the MPI hooks (_exposure_pixel_range, _global_sum)
+  in _build_exposure_map, and that the MPI interface tests still pass with
+  the renamed module.
+
+SETUP
+  Unit tests with a fake IRF and synthetic spacecraft history (no data).
+  test_unbinned_image_data_interface_mono.py: 42 cases (35 original + 7
+  block tests, records 03/05).
+  test_unbinned_image_data_interface_mpi.py: 33 cases. Without mpiexec the
+  MPI ranks run as threads over a fake communicator; the one real-MPI test
+  needs mpi4py, which is not installed, so it is skipped.
+
+CODE
+  NicoFork  unbinned-mpi @ 3e6f7b7 (MPI commit rebased by Nico onto
+  add-unbinned-interface 5606e90) + the changes below, uncommitted when
+  tested and committed unchanged by Nico as da7c3e5 "Updated names for
+  interfaces" (pushed to origin/unbinned-mpi):
+    A (names)  cosipy/interfaces/unbinned_image_data_interface_mpi.py,
+               tests/interfaces/test_unbinned_image_data_interface_mpi.py:
+               imports switched to the _mono module.
+    B (blocks) cosipy/interfaces/unbinned_image_data_interface_mono.py,
+               tests/interfaces/test_unbinned_image_data_interface_mono.py:
+               build_response_block, build_exposure_block; _build_exposure_map
+               integrates this process's pixel range via
+               _integrate_exposure(first, last, n), then _global_sum.
+
+JOBS
+  139075164  iface_tests  nano, 4 cpus, 16G, 30 min  node cpu007, elapsed 00:00:39
+
+COMMAND
+  srun -p nano -c 4 --mem=16G -t 00:30:00 -J iface_tests bash -c
+    'source pegasus/env.sh; cd $COSIPY_ROOT; python -m pytest -q -rs
+     tests/interfaces/test_unbinned_image_data_interface_mono.py
+     tests/interfaces/test_unbinned_image_data_interface_mpi.py'
+
+RESULT
+  74 passed, 1 skipped, 5 warnings in 25.04 s.
+  Skipped: test_real_mpi_matches_serial (no mpi4py).
+  Warnings: RuntimeWarning invalid value in divide, in
+  test_richardson_lucy_end_to_end (pre-existing) and
+  test_richardson_lucy_matches_serial[2], [3].
+
+NOTES
+  Moving pixarea before the global sum does not change any value: each
+  process fills a disjoint pixel range and leaves exact zeros elsewhere.
+  The exposure tests in the MPI file (exposure split by pixel over 2-3
+  ranks vs serial, rtol 1e-12; 1 rank bit-identical) pass with the new
+  _build_exposure_map.
+
+FILES
+  $COSI_BASE/cosipy_analysis/test_results/logs/tests_interface_20261211_unbinned_mpi.out
+  $COSI_BASE/cosipy_analysis/test_results/data/nicofork_block_changes.patch (the pre-move diff)

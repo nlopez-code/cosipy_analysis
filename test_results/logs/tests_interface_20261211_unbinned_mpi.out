@@ -1,0 +1,18 @@
+srun: job 139075164 queued and waiting for resources
+srun: job 139075164 has been allocated resources
+job 139075164 on cpu007 at 2026-12-11T23:42:40-05:00; NicoFork unbinned-mpi @ 3e6f7b7 + uncommitted
+........................................................................ [ 96%]
+..s                                                                      [100%]
+=============================== warnings summary ===============================
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_richardson_lucy_end_to_end
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_richardson_lucy_matches_serial[2]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_richardson_lucy_matches_serial[2]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_richardson_lucy_matches_serial[3]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_richardson_lucy_matches_serial[3]
+  
+  WARNING RuntimeWarning: invalid value encountered in divide
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/interfaces/test_unbinned_image_data_interface_mpi.py:379: could not import 'mpi4py.MPI': No module named 'mpi4py'
+74 passed, 1 skipped, 5 warnings in 25.04s

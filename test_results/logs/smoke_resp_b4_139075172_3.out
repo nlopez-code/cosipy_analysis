@@ -1,0 +1,84 @@
+
+CondaError: Run 'conda init' before 'conda deactivate'
+
+host cpu125  job 139075172_3  block 3 of 4  cpus 4  2026-12-11T23:59:28-05:00
+              total        used        free      shared  buff/cache   available
+Mem:            376          52          83          31         241         290
+Swap:             0           0           0
+COSI_BASE=/scratch/guiriecgrp/g24626294/cosi
+COSI_BLOCK_INDEX=3
+COSI_CACHE_DIR=/scratch/guiriecgrp/g24626294/cosi/cache/response
+COSI_DATA_DIR=/scratch/guiriecgrp/g24626294/cosi/testData
+COSI_IRF_PATH=/scratch/guiriecgrp/g24626294/cosi/testData/response/ResponseContinuum.area.relative.nonsparse.h5
+COSI_ITERATIONS=20
+COSI_MAX_RESPONSE_GB=200
+COSI_NSIDE=16
+COSI_NTHREADS=4
+COSI_N_BLOCKS=4
+COSI_N_EVENTS=50000
+COSI_RESULTS_ROOT=/scratch/guiriecgrp/g24626294/cosi/results
+COSI_STAGE=block
+[32m23:59:31[0m[32m [0m[95mWARNING [0m [1;37m The naima package is not available. Models that depend on it will not be available                                           [0m[1;37m [0m]8;id=15954187;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/astromodels/functions/functions_1D/functions.py\[2mfunctions.py[0m]8;;\[2m:[0m]8;id=15954188;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/astromodels/functions/functions_1D/functions.py#43\[2m43[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m The GSL library or the pygsl wrapper cannot be loaded. Models that depend on it will not be available.                       [0m[1;37m [0m]8;id=15954194;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/astromodels/functions/functions_1D/functions.py\[2mfunctions.py[0m]8;;\[2m:[0m]8;id=15954195;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/astromodels/functions/functions_1D/functions.py#65\[2m65[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m The ebltable package is not available. Models that depend on it will not be available                                       [0m[1;37m [0m]8;id=15954202;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/astromodels/functions/functions_1D/absorption.py\[2mabsorption.py[0m]8;;\[2m:[0m]8;id=15954203;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/astromodels/functions/functions_1D/absorption.py#33\[2m33[0m]8;;\
+[32m23:59:32[0m[32m [0m[36mINFO    [0m [1;37m Starting 3ML!                                                                                                                 [0m[1;37m [0m]8;id=15954210;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py\[2m__init__.py[0m]8;;\[2m:[0m]8;id=15954211;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py#44\[2m44[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m WARNINGs here are [0m[1;31mNOT[0m[1;37m errors                                                                                                  [0m[1;37m [0m]8;id=15954217;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py\[2m__init__.py[0m]8;;\[2m:[0m]8;id=15954218;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py#45\[2m45[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m but are inform you about optional packages that can be installed                                                              [0m[1;37m [0m]8;id=15954224;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py\[2m__init__.py[0m]8;;\[2m:[0m]8;id=15954225;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py#46\[2m46[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m [0m[1;31m to disable these messages, turn off start_warning in your config file[0m[1;37m                                                        [0m[1;37m [0m]8;id=15954231;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py\[2m__init__.py[0m]8;;\[2m:[0m]8;id=15954232;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py#47\[2m47[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m no display variable set. using backend for graphics without display [0m[1;37m([0m[1;37magg[0m[1;37m)[0m[1;37m                                                     [0m[1;37m [0m]8;id=15954238;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py\[2m__init__.py[0m]8;;\[2m:[0m]8;id=15954239;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py#53\[2m53[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m ROOT minimizer not available                                                                                            [0m[1;37m [0m]8;id=15954246;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/minimizer/minimization.py\[2mminimization.py[0m]8;;\[2m:[0m]8;id=15954247;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/minimizer/minimization.py#1208\[2m1208[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m Multinest minimizer not available                                                                                       [0m[1;37m [0m]8;id=15954253;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/minimizer/minimization.py\[2mminimization.py[0m]8;;\[2m:[0m]8;id=15954254;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/minimizer/minimization.py#1218\[2m1218[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m PyGMO is not available                                                                                                  [0m[1;37m [0m]8;id=15954260;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/minimizer/minimization.py\[2mminimization.py[0m]8;;\[2m:[0m]8;id=15954261;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/minimizer/minimization.py#1228\[2m1228[0m]8;;\
+[32m        [0m[32m [0m[95mWARNING [0m [1;37m Could not import plugin FermiLATLike.py. Do you have the relative instrument software installed and configured?              [0m[1;37m [0m]8;id=15954267;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py\[2m__init__.py[0m]8;;\[2m:[0m]8;id=15954268;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/__init__.py#126\[2m126[0m]8;;\
+WARNING: AstropyDeprecationWarning: astroquery.vo_conesearch was deprecated in version 0.4.12 and will be removed in a future version; where possible, use PyVO SCS instead. [astroquery.vo_conesearch]
+[33m2026-12-11 23:59:33,154 WARNING AstropyDeprecationWarning: astroquery.vo_conesearch was deprecated in version 0.4.12 and will be removed in a future version; where possible, use PyVO SCS instead.[0m
+[32m23:59:33[0m[32m [0m[95mWARNING [0m [1;37m No fermitools installed                                                                                          [0m[1;37m [0m]8;id=15954275;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/utils/data_builders/fermi/lat_transient_builder.py\[2mlat_transient_builder.py[0m]8;;\[2m:[0m]8;id=15954276;file:///CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/threeML/utils/data_builders/fermi/lat_transient_builder.py#44\[2m44[0m]8;;\
+2026-12-11 23:59:33,425 INFO    cosipy from /scratch/guiriecgrp/g24626294/cosi/NicoFork/cosipy
+2026-12-11 23:59:33,426 INFO    Reading 15 FITS file(s) ...
+2026-12-11 23:59:34,476 INFO    ... 177911 source events in [509, 513) keV, 115984 (65.2%) with the first two hits >= 1 cm apart
+2026-12-11 23:59:34,478 INFO    Reading the spacecraft history...
+2026-12-11 23:59:55,683 INFO    sc_hist 2028-03-01T01:35:00.000 to 2028-06-01T10:14:15.000, livetime 6579548.0 s
+2026-12-11 23:59:55,684 INFO    Subsampling 115984 -> 50000 events
+2026-12-11 23:59:55,686 INFO    Sampling fraction 0.43109 -- passed to the interface as event_fraction
+2026-12-11 23:59:55,689 INFO    events  2028-03-01T01:35:01.918 to 2028-06-01T10:05:25.890 (50,000 events, 0 from the background)
+2026-12-11 23:59:55,689 INFO    Response matrix will be nside=16 (3072 pixels) x 50,000 events -> 1.14 GB
+2026-12-11 23:59:55,689 INFO    Run key ns16_e509-513_E511_n50000 -> /scratch/guiriecgrp/g24626294/cosi/results/ns16_e509-513_E511_n50000
+2026-12-11 23:59:55,690 INFO    Loading the IRF (19.3 GB on disk; needs roughly twice that while loading), nthreads=4 ...
+
+WARNING RuntimeWarning: invalid value encountered in divide
+
+2026-12-12 00:00:25,118 INFO    ... 29.4 s
+[33m2026-12-12 00:00:25,296 WARNING 86 events fall in zero-livetime intervals.  The source cannot produce them, so only the background can account for them.[0m
+2026-12-12 00:00:25,456 INFO    Building sky response rows 2304:3072 of 3072 x 50000 events (0.29 GB)...
+2026-12-12 00:00:35,945 INFO    ... 13.0% complete.
+2026-12-12 00:00:46,499 INFO    ... 26.0% complete.
+2026-12-12 00:00:57,018 INFO    ... 39.1% complete.
+2026-12-12 00:01:07,514 INFO    ... 52.1% complete.
+2026-12-12 00:01:18,064 INFO    ... 65.1% complete.
+2026-12-12 00:01:28,562 INFO    ... 78.1% complete.
+2026-12-12 00:01:38,969 INFO    ... 91.1% complete.
+2026-12-12 00:01:45,762 INFO    ... 100.0% complete.
+2026-12-12 00:01:45,762 INFO    Integrating the exposure of pixels 2304:3072 of 3072 over the spacecraft history...
+2026-12-12 00:01:45,893 INFO    Sampling 50000 of 7979955 intervals, one attitude per 160 s.
+2026-12-12 00:01:48,742 INFO    ... 5.2% complete.
+2026-12-12 00:01:50,901 INFO    ... 10.4% complete.
+2026-12-12 00:01:53,086 INFO    ... 15.6% complete.
+2026-12-12 00:01:55,259 INFO    ... 20.8% complete.
+2026-12-12 00:01:57,391 INFO    ... 26.0% complete.
+2026-12-12 00:01:59,575 INFO    ... 31.2% complete.
+2026-12-12 00:02:01,723 INFO    ... 36.5% complete.
+2026-12-12 00:02:03,935 INFO    ... 41.7% complete.
+2026-12-12 00:02:06,099 INFO    ... 46.9% complete.
+2026-12-12 00:02:08,264 INFO    ... 52.1% complete.
+2026-12-12 00:02:10,421 INFO    ... 57.3% complete.
+2026-12-12 00:02:12,623 INFO    ... 62.5% complete.
+2026-12-12 00:02:14,807 INFO    ... 67.7% complete.
+2026-12-12 00:02:16,980 INFO    ... 72.9% complete.
+2026-12-12 00:02:19,138 INFO    ... 78.1% complete.
+2026-12-12 00:02:21,283 INFO    ... 83.3% complete.
+2026-12-12 00:02:23,427 INFO    ... 88.5% complete.
+2026-12-12 00:02:25,571 INFO    ... 93.8% complete.
+2026-12-12 00:02:27,714 INFO    ... 99.0% complete.
+2026-12-12 00:02:28,194 INFO    ... 100.0% complete.
+2026-12-12 00:02:28,557 INFO    Block 3 of 4 (rows 2304:3072) built in 80.4 s, 81% of it in the IRF interpolation; its exposure in 42.4 s, 15% in the interpolation -> /scratch/guiriecgrp/g24626294/cosi/cache/response/response_ns16_e509-513_E511_n50000.blocks/block_0003_of_0004.npy
+2026-12-12T00:02:29-05:00 exit 0

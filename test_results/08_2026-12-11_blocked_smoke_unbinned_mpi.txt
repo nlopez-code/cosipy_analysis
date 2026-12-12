@@ -1,0 +1,76 @@
+TEST:     Blocked response + exposure smoke test on unbinned-mpi (da7c3e5)
+DATE:     2026-12-11 (finished 2026-12-12 00:03)
+STATUS:   PASS
+
+PURPOSE
+  Confirm the block pipeline gives identical results after the code moved
+  from add-unbinned-interface (open PR) to unbinned-mpi: rebased onto the
+  PR, _mono module names, and _build_exposure_map now going through the
+  MPI hooks (_exposure_pixel_range, _global_sum) around
+  _integrate_exposure.
+
+SETUP
+  Same as records 04 and 06: NSIDE 16 (3072 pixels), 50,000 events
+  (509-513 keV, >= 1 cm DistanceSelector), 20 RL iterations, no background,
+  Earth occultation on, cache off. 4 blocks of 768 pixels, 4 threads each.
+  Response and exposure both built in the block jobs.
+
+CODE
+  NicoFork  unbinned-mpi @ 3e6f7b7 + the changes committed unchanged by
+  Nico afterwards as da7c3e5 "Updated names for interfaces" (pushed).
+  cosipy_analysis  runDeconvo @ 1918ba7 "Support for HPC".
+
+JOBS
+  139075172_[0-3]  smoke_resp_b4    cpu, 4 cpus, 64G, 4 h each
+  139075173        smoke_deconv_b4  cpu, 4 cpus, 64G, 2 h, afterok on the array
+                   node cpu125, elapsed 00:01:22, peak 14.5 GB, CPU eff 26%
+
+  block rows        node    IRF load  response (interp)  exposure (interp)  task total  peak mem
+  0     0:768       cpu125  29.7 s    80.1 s (65.0)      42.5 s (6.5)       187.3 s     14.6 GB
+  1     768:1536    cpu125  29.7 s    81.6 s (66.7)      42.9 s (6.8)       177.1 s     14.6 GB
+  2     1536:2304   cpu150  28.8 s    80.2 s (65.7)      40.5 s (6.5)       172.0 s     14.5 GB
+  3     2304:3072   cpu125  29.4 s    80.4 s (65.3)      42.4 s (6.5)       174.8 s     n/a
+
+COMMAND
+  cd cosipy_analysis && SMOKE=1 N_BLOCKS=4 pegasus/submit_blocked_run.sh
+
+RESULT
+  Final job: exposure_from_blocks = true, assembly 2.0 s, exposure 0 s,
+  deconv 2.0 s, total 58.0 s. Log-likelihood monotonically
+  non-decreasing: OK. Nonzero fraction 0.690. No tracebacks.
+
+  compare_thread_runs.py output (direct 4 threads = record 02, record 06,
+  this run; the huge "x" under exposure is only 226 s / ~0 s):
+    threads host             job     IRF load      x    interface      x  resp matrix      x     exposure      x       deconv      x        total      x
+    ----------------------------------------------------------------------------------------------------------------------------------------------------
+          4 cpu150     139071264         38.0   1.00          0.5   1.00        423.9   1.00        226.4   1.00          2.8   1.00        743.4   1.00
+          4 cpu155     139071920         26.9   1.41          0.2   1.95            -      -          0.0 2976351.36          1.7   1.65         52.6  14.14
+          4 cpu125     139075173         29.6   1.28          0.3   1.70            -      -          0.0 3123210.81          2.0   1.38         58.0  12.81
+    
+    speedups are against the 4-thread run (ns16_e509-513_E511_n50000_t4_j139071264)
+    
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139071920: log-likelihoods, max rel diff 0
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139071920: final map (iteration 20), max |diff| / peak 0
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139071920: exposure map (blocks), max |diff| / peak 0
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139075173: log-likelihoods, max rel diff 0
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139075173: final map (iteration 20), max |diff| / peak 0
+    PASS  ns16_e509-513_E511_n50000_t4_b4_j139075173: exposure map (blocks), max |diff| / peak 0
+    
+    all checks passed
+
+NOTES
+  Identical to the add-unbinned-interface version (record 06) and to the
+  direct run: difference 0 everywhere.
+  Blocks were ~1.3x slower than record 06's cpu155 blocks (80 s vs 63 s
+  for the response): node speed (cpu125), not the code -- record 06's
+  cpu116 blocks took 93 s.
+  sacct -X again lists the last array task (139075172_3) as PENDING with
+  no node after it finished; its block files and JSON exist (cpu125).
+  Known log lines as in earlier records: CondaError on conda deactivate,
+  one RuntimeWarning (invalid value in divide).
+
+FILES
+  $COSI_BASE/cosipy_analysis/test_results/logs/smoke_resp_b4_139075172_[0-3].out, smoke_deconv_b4_139075173.out
+  $COSI_BASE/cosipy_analysis/test_results/runs/ns16_e509-513_E511_n50000_t4_b4_j139075173/
+  $COSI_BASE/cosipy_analysis/test_results/data/08_blocks/ (block JSONs)
+  $COSI_BASE/results/ns16_e509-513_E511_n50000_t4_b4_j139075173/ (maps, plots; not in git)
