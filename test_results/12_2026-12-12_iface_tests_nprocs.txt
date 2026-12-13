@@ -1,0 +1,92 @@
+TEST:     Interface tests after adding the fork-based process pool (nprocs)
+DATE:     2026-12-12
+STATUS:   PASS (87 passed, 1 skipped; real-MPI test passed under mpirun -n 3)
+
+PURPOSE
+  Record 11 fired the fork-pool trigger. This checks the new nprocs option
+  of UnbinnedImageDataInterfaceMono: the response and the exposure built by
+  forked worker processes must equal the in-process build, and the existing
+  Mono and MPI tests must still pass.
+
+CODE
+  NicoFork  unbinned-mpi @ da7c3e5 + uncommitted (data/nicofork_nprocs.patch):
+    cosipy/interfaces/unbinned_image_data_interface_mono.py
+      - nprocs=1 constructor argument (ValueError below 1).
+      - _rows_in_processes(start, stop, row_shape, fill): splits the pixels
+        into nprocs contiguous ranges. Each range is filled by a child forked
+        with multiprocessing "fork" into one anonymous MAP_SHARED mmap,
+        which becomes the returned array without a copy (no /dev/shm name
+        to leak). A failed child raises RuntimeError in the parent.
+      - _process_worker: in the child, irf._executor = None. The parent's
+        IRF thread pool has no threads after the fork, so a submitted task
+        would hang. The child evaluates the IRF serially.
+      - Response (_build_response_matrix, build_response_block) and
+        exposure (_integrate_exposure -> _integrate_exposure_rows) go
+        through it. With nprocs=1 everything runs in-process as before.
+      - The IRF is shared copy-on-write. Workers do not load or copy it.
+      The plan said multiprocessing.shared_memory. An anonymous mmap does
+      the same job and frees itself with the array, so I used that instead.
+    tests/interfaces/test_unbinned_image_data_interface_mono.py, 13 new tests:
+      test_processes_build_the_same_response[2,3 x occultation on/off]
+        (exact equality, incl. a block, an empty block, a negative start)
+      test_processes_integrate_the_same_exposure[n_time_samples 5000,7 x
+        occultation] (rtol 1e-12, as the existing exposure tests)
+      test_more_processes_than_pixels
+      test_processes_do_not_use_the_parents_irf_thread_pool (fake IRF with
+        a live ThreadPoolExecutor; would hang without the fix)
+      test_failed_worker_raises
+      test_nprocs_must_be_positive[0,-1]
+  cosipy_analysis (uncommitted):
+    run_deconvolution.py: COSI_NPROCS (not combined with COSI_MPI); method
+      clocks in shared memory (RawArray + lock) so the workers' IRF and
+      visibility time is counted, reported per worker (/ NPROCS); summary
+      fields nprocs, total_cores = ranks x max(threads, procs),
+      peak_rss_gb_largest_worker.
+    pegasus/compare_thread_runs.py: procs column; cores from total_cores.
+    pegasus/node_scaling.sbatch: PROC_LIST; logs the allowed cpus/numactl.
+    pegasus/env.sh: openmpi module loaded by default (see NOTES).
+    pegasus/iface_tests.sbatch: new, these tests in a batch step.
+
+JOBS
+  139079822  srun nano, 4 cpus, 16G  cpu007  FAILED (exit 1, no output) -- see NOTES
+  139079835  srun nano, 4 cpus, 16G  cpu007  collection ERROR -- see NOTES
+  139079839  iface_tests  nano, 3 tasks x 1 cpu, 16G, 30 min  cpu007  00:00:18  PASS
+
+COMMAND
+  sbatch pegasus/iface_tests.sbatch
+
+RESULT
+  PASS  pytest Mono + MPI interface tests: 87 passed, 1 skipped
+        (test_real_mpi_matches_serial: needs mpiexec), 6.8 s.
+        All 13 new process-pool tests passed.
+  PASS  mpirun -n 3 pytest ...::test_real_mpi_matches_serial: passed on
+        all 3 ranks (first time this test ran with real MPI)
+
+NOTES
+  mpi4py breaks cosipy imports without libmpi. The second try (no openmpi
+  module) failed at collection: cosipy/image_deconvolution/data_interfaces/
+  dataIF_Parallel.py does "from mpi4py import MPI" with only
+  "except ModuleNotFoundError". When mpi4py 4.x cannot find libmpi it
+  raises RuntimeError("cannot load MPI library"). Since mpi4py was
+  installed (record 10), importing cosipy.image_deconvolution therefore
+  needs the openmpi module, and env.sh now loads it by default
+  (COSI_LOAD_MPI=0 skips it). Records 10 and 11 loaded it, so they are
+  unaffected. Upstream, the except could also catch RuntimeError (or
+  ImportError + RuntimeError). Not changed here, because it is outside
+  this work.
+  MPI in an srun step. The first try loaded openmpi inside an srun step.
+  pytest exited 1 with no output, and the stdout buffer was lost. Most
+  likely MPI_Init (mpi4py initializes on import) failed under the srun
+  step: Slurm offers pmi2/none, MpiDefault unset. In a batch step and
+  under mpirun it works (records 10, 11, this one). Run jobs that import
+  cosipy's deconvolution through sbatch, not srun.
+  Forking a process that has threads gives Python 3.12's
+  DeprecationWarning ("multi-threaded, use of fork() may lead to
+  deadlocks"). The thread-pool test triggers it on purpose. The deadlock
+  it warns of is the one _process_worker avoids for the IRF pool.
+
+FILES
+  $COSI_BASE/cosipy_analysis/test_results/logs/iface_tests_139079839.out
+  $COSI_BASE/cosipy_analysis/test_results/logs/iface_tests_record12.out          (try 2)
+  $COSI_BASE/cosipy_analysis/test_results/logs/iface_tests_record12_try1_139079822.out
+  $COSI_BASE/cosipy_analysis/test_results/data/nicofork_nprocs.patch

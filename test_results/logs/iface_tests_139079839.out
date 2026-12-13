@@ -1,0 +1,178 @@
+
+CondaError: Run 'conda init' before 'conda deactivate'
+
+host cpu007  job 139079839  2026-12-12T12:22:34-05:00
+da7c3e5 Updated names for interfaces
+ M cosipy/interfaces/unbinned_image_data_interface_mono.py
+ M tests/interfaces/test_unbinned_image_data_interface_mono.py
+
+=== pytest (serial)
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /CCAS/home/g24626294/envs/cosipy/bin/python
+cachedir: .pytest_cache
+rootdir: /gpfs/automountdir/gpfs/scratch/guiriecgrp/g24626294/cosi/NicoFork
+configfile: pyproject.toml
+plugins: anyio-4.16.0, platformdirs-4.14.10
+collecting ... collected 88 items
+
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_attitude_frame_does_not_matter PASSED [  1%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_earth_occultation PASSED [  2%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_earth_occultation_can_be_disabled[5000] PASSED [  3%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_earth_occultation_can_be_disabled[7] PASSED [  4%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_live_fraction[5000] PASSED [  5%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_live_fraction[7] PASSED [  6%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_irf_evaluated_at_line_energy PASSED [  7%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_energy_outside_edges PASSED [  9%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_model_units_are_converted PASSED [ 10%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_expected_total_and_log_likelihood PASSED [ 11%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_events_outside_history_raise PASSED [ 12%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_exposure_does_not_depend_on_batching[1-5000] PASSED [ 13%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_exposure_does_not_depend_on_batching[1-7] PASSED [ 14%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_exposure_does_not_depend_on_batching[100-5000] PASSED [ 15%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_exposure_does_not_depend_on_batching[100-7] PASSED [ 17%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_n_time_samples_reaches_exposure_map PASSED [ 18%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_background_model_object_matches_pair PASSED [ 19%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_wrong_shapes_raise[kwargs0] PASSED [ 20%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_wrong_shapes_raise[kwargs1] PASSED [ 21%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_wrong_shapes_raise[kwargs2] PASSED [ 22%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_wrong_shapes_raise[kwargs3] PASSED [ 23%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_wrong_shapes_raise[kwargs4] PASSED [ 25%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_event_fraction_out_of_range_raises[0.0] PASSED [ 26%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_event_fraction_out_of_range_raises[-0.5] PASSED [ 27%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_event_fraction_out_of_range_raises[1.5] PASSED [ 28%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_event_fraction_scales_totals_not_densities PASSED [ 29%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_precomputed_response_matrix_skips_the_irf PASSED [ 30%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_response_blocks_assemble_to_the_full_matrix[True] PASSED [ 31%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_response_blocks_assemble_to_the_full_matrix[False] PASSED [ 32%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_response_block_uses_slice_semantics PASSED [ 34%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_exposure_blocks_assemble_to_the_full_exposure[5000-True] PASSED [ 35%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_exposure_blocks_assemble_to_the_full_exposure[5000-False] PASSED [ 36%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_exposure_blocks_assemble_to_the_full_exposure[7-True] PASSED [ 37%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_exposure_blocks_assemble_to_the_full_exposure[7-False] PASSED [ 38%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_exposure_blocks_do_not_depend_on_batching[1] PASSED [ 39%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_exposure_blocks_do_not_depend_on_batching[100] PASSED [ 40%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_exposure_block_uses_slice_semantics PASSED [ 42%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_processes_build_the_same_response[2-True] PASSED [ 43%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_processes_build_the_same_response[2-False] PASSED [ 44%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_processes_build_the_same_response[3-True] PASSED [ 45%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_processes_build_the_same_response[3-False] PASSED [ 46%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_processes_integrate_the_same_exposure[5000-True] PASSED [ 47%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_processes_integrate_the_same_exposure[5000-False] PASSED [ 48%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_processes_integrate_the_same_exposure[7-True] PASSED [ 50%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_processes_integrate_the_same_exposure[7-False] PASSED [ 51%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_more_processes_than_pixels PASSED [ 52%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_processes_do_not_use_the_parents_irf_thread_pool PASSED [ 53%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_failed_worker_raises PASSED [ 54%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_nprocs_must_be_positive[0] PASSED [ 55%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_nprocs_must_be_positive[-1] PASSED [ 56%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_events_in_dead_intervals_warn PASSED [ 57%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_occultation_needs_two_distinct_event_times PASSED [ 59%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_model_with_wrong_pixel_count_raises PASSED [ 60%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_dataspace_histograms_with_units_are_accepted PASSED [ 61%]
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_richardson_lucy_end_to_end PASSED [ 62%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[1-0] PASSED [ 63%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[1-1] PASSED [ 64%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[1-7] PASSED [ 65%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[1-200] PASSED [ 67%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[1-201] PASSED [ 68%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[2-0] PASSED [ 69%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[2-1] PASSED [ 70%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[2-7] PASSED [ 71%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[2-200] PASSED [ 72%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[2-201] PASSED [ 73%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[3-0] PASSED [ 75%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[3-1] PASSED [ 76%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[3-7] PASSED [ 77%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[3-200] PASSED [ 78%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[3-201] PASSED [ 79%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[8-0] PASSED [ 80%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[8-1] PASSED [ 81%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[8-7] PASSED [ 82%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[8-200] PASSED [ 84%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_partition[8-201] PASSED [ 85%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_bad_rank_raises[0-0] PASSED [ 86%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_bad_rank_raises[3-3] PASSED [ 87%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_block_bounds_bad_rank_raises[3--1] PASSED [ 88%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_one_process_matches_serial_exactly PASSED [ 89%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_global_quantities_match_serial[2] PASSED [ 90%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_global_quantities_match_serial[3] PASSED [ 92%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_global_quantities_match_serial[5] PASSED [ 93%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_exposure_is_built_in_the_constructor PASSED [ 94%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_precomputed_exposure_is_not_summed_again PASSED [ 95%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_richardson_lucy_matches_serial[2] PASSED [ 96%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_richardson_lucy_matches_serial[3] PASSED [ 97%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_failure_on_one_rank_raises_everywhere_without_hanging PASSED [ 98%]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_real_mpi_matches_serial SKIPPED [100%]
+
+=============================== warnings summary ===============================
+tests/interfaces/test_unbinned_image_data_interface_mono.py: 50 warnings
+  
+  WARNING DeprecationWarning: This process (pid=1581479) is multi-threaded, use of fork() may lead to deadlocks in the child.
+
+tests/interfaces/test_unbinned_image_data_interface_mono.py::test_richardson_lucy_end_to_end
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_richardson_lucy_matches_serial[2]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_richardson_lucy_matches_serial[2]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_richardson_lucy_matches_serial[3]
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_richardson_lucy_matches_serial[3]
+  
+  WARNING RuntimeWarning: invalid value encountered in divide
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/interfaces/test_unbinned_image_data_interface_mpi.py:382: run under mpiexec with more than one process
+================== 87 passed, 1 skipped, 55 warnings in 6.83s ==================
+exit 0
+
+=== pytest under mpirun -n 3 (real MPI)
+--------------------------------------------------------------------------
+The library attempted to open the following supporting CUDA libraries,
+but each of them failed.  CUDA-aware support is disabled.
+libcuda.so.1: cannot open shared object file: No such file or directory
+libcuda.dylib: cannot open shared object file: No such file or directory
+/usr/lib64/libcuda.so.1: cannot open shared object file: No such file or directory
+/usr/lib64/libcuda.dylib: cannot open shared object file: No such file or directory
+If you are not interested in CUDA-aware support, then run with
+--mca opal_warn_on_missing_libcuda 0 to suppress this message.  If you are interested
+in CUDA-aware support, then try setting LD_LIBRARY_PATH to the location
+of libcuda.so.1 to get passed this issue.
+--------------------------------------------------------------------------
+[cpu007:1581706] [[58508,0],0] ORTE_ERROR_LOG: Out of resource in file util/show_help.c at line 507
+--------------------------------------------------------------------------
+WARNING: There was an error initializing an OpenFabrics device.
+
+  Local host:   cpu007
+  Local device: mlx5_0
+--------------------------------------------------------------------------
+[32m.[0m[32m.[0m[32m.[0m[33m                                                                        [100%][0m[33m                                                                        [100%][0m
+[33m=============================== warnings summary ===============================[0m
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_real_mpi_matches_serial
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_real_mpi_matches_serial
+  
+  WARNING RuntimeWarning: invalid value encountered in divide
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+[33m[32m1 passed[0m, [33m[1m2 warnings[0m[33m in 4.63s[0m[0m
+
+[33m=============================== warnings summary ===============================[0m
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_real_mpi_matches_serial
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_real_mpi_matches_serial
+  
+  WARNING RuntimeWarning: invalid value encountered in divide
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+[33m                                                                        [100%][0m[33m[32m1 passed[0m, [33m[1m2 warnings[0m[33m in 4.61s[0m[0m
+
+[33m=============================== warnings summary ===============================[0m
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_real_mpi_matches_serial
+tests/interfaces/test_unbinned_image_data_interface_mpi.py::test_real_mpi_matches_serial
+  
+  WARNING RuntimeWarning: invalid value encountered in divide
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+[33m[32m1 passed[0m, [33m[1m2 warnings[0m[33m in 4.61s[0m[0m
+[cpu007:1581706] 2 more processes have sent help message help-mpi-common-cuda.txt / dlopen failed
+[cpu007:1581706] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+[cpu007:1581706] 1 more process has sent help message help-mpi-btl-openib.txt / error in device init
+exit 0
+
+2026-12-12T12:22:48-05:00 interface tests PASSED

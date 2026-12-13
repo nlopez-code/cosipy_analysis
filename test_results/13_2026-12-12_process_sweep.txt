@@ -1,0 +1,122 @@
+TEST:     Process sweep: fork pool (COSI_NPROCS 4/8/16) vs IRF threads 1/8/16, one node
+DATE:     2026-12-12
+STATUS:   PASS (all agree; processes bit-identical to 1 core)
+
+PURPOSE
+  Measure the fork-based process pool (record 12) against the IRF thread
+  pool on the same host, settings and resources as record 11, and repeat
+  record 11's 16-thread run on a new allocation.
+
+SETUP
+  NSIDE 16 (3072 pixels), 50,000 events (509-513 keV, >= 1 cm), 20
+  iterations, no background, occultation on, cache off, not blocked.
+  Threads: COSI_NTHREADS = 1, 8, 16.
+  Processes: COSI_NPROCS = 4, 8, 16, with 1 thread each. Thread env vars
+  are 1, so the deconvolution's BLAS is single-threaded (~6 s vs ~1 s).
+  Allocated cpus: 1,3,...,23,28,30,36,38 (both sockets; numactl membind 0 1).
+
+CODE
+  NicoFork  unbinned-mpi @ da7c3e5 + data/nicofork_nprocs.patch (uncommitted).
+  cosipy_analysis  runDeconvo @ 3a0e893 + uncommitted (as record 12).
+
+JOBS
+  139079844  node_scaling  cpu, 1 node, 16 tasks x 1 cpu, 160G, 8 h  node cpu125
+  Elapsed 01:01:59; seff: memory 45.5 GB peak over the whole job, CPU eff 23%.
+
+COMMAND
+  THREAD_LIST="1 8 16" MPI_LIST="" PROC_LIST="4 8 16" sbatch pegasus/node_scaling.sbatch
+
+RESULT
+  PASS  processes vs 1 core: log-likelihoods, final map and exposure map
+        all identical (max diff 0) at 4, 8 and 16 processes.
+  PASS  threads vs 1 core: same as record 11 (1.3e-16, 2.5e-14, 4.9e-15).
+
+  compare_thread_runs.py output:
+    ranks procs threads host             job     IRF load      x    interface      x  resp matrix      x     exposure      x       deconv      x        total      x
+    ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+        1     1       1 cpu125     139079844         28.1   1.00          0.2   1.00        818.0   1.00        322.4   1.00          6.1   1.00      1,210.7   1.00
+        1     4       1 cpu125     139079844         27.5   1.02          0.2   0.98        250.4   3.27         98.8   3.26          5.9   1.04        406.4   2.98
+        1     1       8 cpu125     139079844         28.3   0.99          0.3   0.94        283.1   2.89        134.5   2.40          1.1   5.59        469.3   2.58
+        1     8       1 cpu125     139079844         27.8   1.01          0.2   0.98        141.4   5.79         62.8   5.14          5.8   1.05        261.5   4.63
+        1     1      16 cpu125     139079844         27.7   1.02          0.2   1.01        872.7   0.94        137.7   2.34          1.2   5.28      1,061.5   1.14
+        1    16       1 cpu125     139079844         27.6   1.02          0.2   0.97         95.6   8.55         44.8   7.19          6.8   0.89        199.3   6.07
+    
+    speedups are against the 1-core run (ns16_e509-513_E511_n50000_ns_r1t1_j139079844)
+    
+    seconds inside each phase (aeff includes interp; other = the rest of the phase;
+    with procs > 1, the clocks are the mean per worker process)
+    ranks procs threads  R interp    R aeff  R occult   R other  E interp    E aeff   E visib   E other  peak GB  eff %
+    -------------------------------------------------------------------------------------------------------------------
+        1     1       1     764.1     805.8       0.7      11.4      90.5      90.7     206.8      24.9     23.2    100
+        1     4       1     234.9     246.3       0.2       3.8      25.1      25.2      64.5       9.2     13.5     74
+        1     1       8     211.2     259.5       1.1      22.6      15.2      15.4      98.2      20.9     16.1     32
+        1     8       1     132.1     138.2       0.1       3.1      14.0      14.0      41.6       7.1     13.5     58
+        1     1      16     790.8     841.3       1.3      30.1      12.4      12.7     101.4      23.7     15.7      7
+        1    16       1      77.9      81.3       0.1      14.3       8.5       8.5      29.4       6.8     13.5     38
+    
+    PASS  ns16_e509-513_E511_n50000_ns_r1p4t1_j139079844: log-likelihoods, max rel diff 0
+    PASS  ns16_e509-513_E511_n50000_ns_r1p4t1_j139079844: final map (iteration 20), max |diff| / peak 0
+    PASS  ns16_e509-513_E511_n50000_ns_r1p4t1_j139079844: exposure map (built), max |diff| / peak 0
+    PASS  ns16_e509-513_E511_n50000_ns_r1t8_j139079844: log-likelihoods, max rel diff 1.3e-16
+    PASS  ns16_e509-513_E511_n50000_ns_r1t8_j139079844: final map (iteration 20), max |diff| / peak 2.51e-14
+    PASS  ns16_e509-513_E511_n50000_ns_r1t8_j139079844: exposure map (built), max |diff| / peak 4.88e-15
+    PASS  ns16_e509-513_E511_n50000_ns_r1p8t1_j139079844: log-likelihoods, max rel diff 0
+    PASS  ns16_e509-513_E511_n50000_ns_r1p8t1_j139079844: final map (iteration 20), max |diff| / peak 0
+    PASS  ns16_e509-513_E511_n50000_ns_r1p8t1_j139079844: exposure map (built), max |diff| / peak 0
+    PASS  ns16_e509-513_E511_n50000_ns_r1t16_j139079844: log-likelihoods, max rel diff 1.3e-16
+    PASS  ns16_e509-513_E511_n50000_ns_r1t16_j139079844: final map (iteration 20), max |diff| / peak 2.51e-14
+    PASS  ns16_e509-513_E511_n50000_ns_r1t16_j139079844: exposure map (built), max |diff| / peak 4.88e-15
+    PASS  ns16_e509-513_E511_n50000_ns_r1p16t1_j139079844: log-likelihoods, max rel diff 0
+    PASS  ns16_e509-513_E511_n50000_ns_r1p16t1_j139079844: final map (iteration 20), max |diff| / peak 0
+    PASS  ns16_e509-513_E511_n50000_ns_r1p16t1_j139079844: exposure map (built), max |diff| / peak 0
+    
+    all checks passed
+
+  Build (response + exposure), 16 cores max:
+    config       build s   speedup vs 1 core
+    1 core        1140.4     1.00
+    8 threads      417.6     2.73
+    16 threads    1010.4     1.13   (anomaly reproduced)
+    4 procs        349.2     3.27
+    8 procs        204.2     5.58
+    16 procs       140.4     8.12
+  Best totals at 16 cores: 16 procs 199.3 s; MPI 8x2 280.9 s (record 11,
+  same node); 8 threads 469.3 s.
+
+  Memory:
+  - Parent peak RSS was 13.5 GB for 4, 8 and 16 processes.
+  - Largest worker RSS was 15.2, 13.3 and 12.5 GB. That counts the IRF pages
+    shared copy-on-write with the parent, so workers do not add up.
+  - Slurm's MaxRSS for the batch step was 45.5 GB over the whole job (all
+    steps). That bounds the 16-process peak from above.
+  - Compare MPI 8 ranks: 112.8 GB (record 11).
+
+NOTES
+  The fork pool is the best option tested within one node. At 16 cores
+  the build is 8.1x faster than 1 core, against 2.7x at best for threads.
+  It also beats MPI 8x2 by 1.4x in total time. It keeps one IRF in memory
+  instead of one per rank, and the results are exactly the single-process
+  ones. All of the per-pixel work runs in parallel: at 16 procs, visibility
+  per worker is 29.4 s against 101.4 s at 16 threads.
+
+  Efficiency drops from 74% at 4 procs to 38% at 16 procs.
+  - R other rises to 14.3 s per worker at 16 procs.
+  - The parent's single-thread phases do not scale: IRF load ~28 s, and
+    the deconvolution runs on 1 BLAS thread here.
+  Next step, not done here: run the workers with COSI_NTHREADS > 1 for the
+  deconvolution, and go to 40 procs on a whole node.
+
+  The 16-thread anomaly reproduced on a new allocation of cpu125. The
+  response took 872.7 s at 16 threads against 283.1 s at 8, and again
+  nearly all of the extra time was in the IRF interpolation. The
+  allocation spans both sockets. But 16 forked processes on the same cores,
+  reading the same shared IRF pages, ran fine, so a cross-socket
+  memory-placement effect alone does not explain it. It looks specific to
+  16 threads inside one process, e.g. contention in the interpolation or
+  the GIL. Not investigated further. In practice: don't run the IRF
+  thread pool above 8 threads, and use processes for more.
+
+FILES
+  $COSI_BASE/cosipy_analysis/test_results/logs/node_scaling_139079844.out
+  $COSI_BASE/cosipy_analysis/test_results/logs/node_scaling_139079844_r1{t1,t8,t16,p4t1,p8t1,p16t1}.out
+  $COSI_BASE/cosipy_analysis/test_results/runs/ns16_e509-513_E511_n50000_ns_r1*_j139079844/

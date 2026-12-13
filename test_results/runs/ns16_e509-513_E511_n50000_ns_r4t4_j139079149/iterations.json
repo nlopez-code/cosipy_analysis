@@ -1,0 +1,142 @@
+[
+  {
+    "iteration": 1,
+    "log_likelihood": -463596.21991236886,
+    "expected_counts": 49047.95357504563,
+    "total_flux": 0.9962596683389471,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 2,
+    "log_likelihood": -456587.27904173103,
+    "expected_counts": 48303.80072409109,
+    "total_flux": 1.0447184261359461,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 3,
+    "log_likelihood": -452965.1639836748,
+    "expected_counts": 49096.307835236075,
+    "total_flux": 1.0922172433890367,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 4,
+    "log_likelihood": -450776.15595473244,
+    "expected_counts": 49447.99154360712,
+    "total_flux": 1.116866898446418,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 5,
+    "log_likelihood": -449379.64548654685,
+    "expected_counts": 49642.12352739209,
+    "total_flux": 1.130680676999329,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 6,
+    "log_likelihood": -448459.3567945815,
+    "expected_counts": 49752.551808237215,
+    "total_flux": 1.1385212455445801,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 7,
+    "log_likelihood": -447837.3084099502,
+    "expected_counts": 49816.72253415258,
+    "total_flux": 1.1429953391066192,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 8,
+    "log_likelihood": -447406.7749631983,
+    "expected_counts": 49854.88383061816,
+    "total_flux": 1.1455396035976442,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 9,
+    "log_likelihood": -447101.5291592204,
+    "expected_counts": 49878.177226144835,
+    "total_flux": 1.14695675547937,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 10,
+    "log_likelihood": -446879.6651164458,
+    "expected_counts": 49892.75292066884,
+    "total_flux": 1.147702615854843,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 11,
+    "log_likelihood": -446714.29121715546,
+    "expected_counts": 49902.046484595616,
+    "total_flux": 1.1480424174367911,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 12,
+    "log_likelihood": -446587.9173632828,
+    "expected_counts": 49908.0271413685,
+    "total_flux": 1.1481351964004773,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 13,
+    "log_likelihood": -446489.0043786109,
+    "expected_counts": 49911.86581313581,
+    "total_flux": 1.1480792105567388,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 14,
+    "log_likelihood": -446409.82337642816,
+    "expected_counts": 49914.288227242934,
+    "total_flux": 1.1479366619294344,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 15,
+    "log_likelihood": -446345.1167487986,
+    "expected_counts": 49915.76249390421,
+    "total_flux": 1.147747510462486,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 16,
+    "log_likelihood": -446291.2517805169,
+    "expected_counts": 49916.600882004714,
+    "total_flux": 1.1475374861139191,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 17,
+    "log_likelihood": -446245.67881749733,
+    "expected_counts": 49917.01693725631,
+    "total_flux": 1.1473229422740712,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 18,
+    "log_likelihood": -446206.5795210178,
+    "expected_counts": 49917.15891857329,
+    "total_flux": 1.1471139288577334,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 19,
+    "log_likelihood": -446172.6352954027,
+    "expected_counts": 49917.13030366924,
+    "total_flux": 1.1469162188855142,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 20,
+    "log_likelihood": -446142.87285431876,
+    "expected_counts": 49917.002976742144,
+    "total_flux": 1.1467326909968925,
+    "background_normalization": {}
+  }
+]

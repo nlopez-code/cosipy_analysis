@@ -1,0 +1,108 @@
+
+CondaError: Run 'conda init' before 'conda deactivate'
+
+host cpu125  job 139079149  16 tasks  2026-12-12T10:52:37-05:00
+Architecture:        x86_64
+CPU op-mode(s):      32-bit, 64-bit
+Byte Order:          Little Endian
+CPU(s):              40
+On-line CPU(s) list: 0-39
+Thread(s) per core:  1
+Core(s) per socket:  20
+Socket(s):           2
+NUMA node(s):        2
+Vendor ID:           GenuineIntel
+CPU family:          6
+Model:               85
+Model name:          Intel(R) Xeon(R) Gold 6148 CPU @ 2.40GHz
+Stepping:            4
+CPU MHz:             2934.121
+BogoMIPS:            4800.00
+L1d cache:           32K
+L1i cache:           32K
+L2 cache:            1024K
+L3 cache:            28160K
+              total        used        free      shared  buff/cache   available
+Mem:            376          57          76          31         242         285
+Swap:             0           0           0
+COSI_BASE=/scratch/guiriecgrp/g24626294/cosi
+COSI_CACHE=0
+COSI_CACHE_DIR=/scratch/guiriecgrp/g24626294/cosi/cache/response
+COSI_DATA_DIR=/scratch/guiriecgrp/g24626294/cosi/testData
+COSI_IRF_PATH=/scratch/guiriecgrp/g24626294/cosi/testData/response/ResponseContinuum.area.relative.nonsparse.h5
+COSI_ITERATIONS=20
+COSI_LOAD_MPI=1
+COSI_MAX_RESPONSE_GB=200
+COSI_NSIDE=16
+COSI_N_EVENTS=50000
+COSI_RESULTS_ROOT=/scratch/guiriecgrp/g24626294/cosi/results
+threads: 1 4 8 16   mpi: 2:8 4:4 8:2
+
+=== serial 1 x 1 -> /scratch/guiriecgrp/g24626294/cosi/cosipy_analysis/test_results/logs/node_scaling_139079149_r1t1.out  2026-12-12T10:52:37-05:00
+exit 0  2026-12-12T11:21:47-05:00
+
+=== serial 1 x 4 -> /scratch/guiriecgrp/g24626294/cosi/cosipy_analysis/test_results/logs/node_scaling_139079149_r1t4.out  2026-12-12T11:21:47-05:00
+exit 0  2026-12-12T11:31:34-05:00
+
+=== serial 1 x 8 -> /scratch/guiriecgrp/g24626294/cosi/cosipy_analysis/test_results/logs/node_scaling_139079149_r1t8.out  2026-12-12T11:31:34-05:00
+exit 0  2026-12-12T11:40:02-05:00
+
+=== serial 1 x 16 -> /scratch/guiriecgrp/g24626294/cosi/cosipy_analysis/test_results/logs/node_scaling_139079149_r1t16.out  2026-12-12T11:40:02-05:00
+exit 0  2026-12-12T11:58:11-05:00
+
+=== MPI 2 x 8 -> /scratch/guiriecgrp/g24626294/cosi/cosipy_analysis/test_results/logs/node_scaling_139079149_r2t8.out  2026-12-12T11:58:11-05:00
+exit 0  2026-12-12T12:06:01-05:00
+
+=== MPI 4 x 4 -> /scratch/guiriecgrp/g24626294/cosi/cosipy_analysis/test_results/logs/node_scaling_139079149_r4t4.out  2026-12-12T12:06:01-05:00
+exit 0  2026-12-12T12:11:05-05:00
+
+=== MPI 8 x 2 -> /scratch/guiriecgrp/g24626294/cosi/cosipy_analysis/test_results/logs/node_scaling_139079149_r8t2.out  2026-12-12T12:11:05-05:00
+exit 0  2026-12-12T12:16:01-05:00
+
+=== compare  2026-12-12T12:16:01-05:00
+ranks threads host             job     IRF load      x    interface      x  resp matrix      x     exposure      x       deconv      x        total      x
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+    1       1 cpu125     139079149         34.8   1.00          0.3   1.00      1,216.2   1.00        443.6   1.00          9.8   1.00      1,730.9   1.00
+    1       4 cpu125     139079149         33.7   1.03          0.3   0.95        313.9   3.87        195.4   2.27          3.1   3.18        570.9   3.03
+    1       8 cpu125     139079149         30.5   1.14          0.3   1.00        283.0   4.30        154.5   2.87          1.9   5.23        493.0   3.51
+    1      16 cpu125     139079149         28.3   1.23          0.3   1.14        880.6   1.38        140.2   3.16          1.9   5.27      1,073.6   1.61
+    2       8 cpu125     139079149         36.5   0.95        115.3   0.00        272.3   4.47        115.3   3.85          1.8   5.39        449.0   3.86
+    4       4 cpu125     139079149         46.8   0.74         76.5   0.00        141.8   8.58         76.5   5.80          1.6   6.29        289.1   5.99
+    8       2 cpu125     139079149         71.1   0.49         59.1   0.00        125.1   9.72         59.1   7.51          1.5   6.50        280.9   6.16
+
+speedups are against the 1-core run (ns16_e509-513_E511_n50000_ns_r1t1_j139079149)
+
+seconds inside each phase (aeff includes interp; other = the rest of the phase)
+ranks threads  R interp    R aeff  R occult   R other  E interp    E aeff   E visib   E other  peak GB  eff %
+-------------------------------------------------------------------------------------------------------------
+    1       1   1,154.9   1,203.1       1.1      12.0     108.9     109.1     298.8      35.6     21.0    100
+    1       4     238.4     288.9       1.1      23.9      25.6      25.8     142.6      26.9     16.8     76
+    1       8     212.8     260.4       1.0      21.5      15.6      15.8     115.8      22.9     17.1     44
+    1      16     798.5     848.8       1.3      30.6      12.7      12.9     103.3      23.9     15.4     10
+    2       8     234.0     263.5       0.6       8.1      10.6      10.8      84.9      19.6     28.0     24
+    4       4     120.1     137.2       0.4       4.2       9.4       9.5      54.7      12.2     57.9     37
+    8       2     111.2     122.3       0.2       2.5      11.2      11.2      39.0       8.8    112.8     39
+
+PASS  ns16_e509-513_E511_n50000_ns_r1t4_j139079149: log-likelihoods, max rel diff 1.3e-16
+PASS  ns16_e509-513_E511_n50000_ns_r1t4_j139079149: final map (iteration 20), max |diff| / peak 2.08e-14
+PASS  ns16_e509-513_E511_n50000_ns_r1t4_j139079149: exposure map (built), max |diff| / peak 5.25e-15
+PASS  ns16_e509-513_E511_n50000_ns_r1t8_j139079149: log-likelihoods, max rel diff 1.3e-16
+PASS  ns16_e509-513_E511_n50000_ns_r1t8_j139079149: final map (iteration 20), max |diff| / peak 2.51e-14
+PASS  ns16_e509-513_E511_n50000_ns_r1t8_j139079149: exposure map (built), max |diff| / peak 4.88e-15
+PASS  ns16_e509-513_E511_n50000_ns_r1t16_j139079149: log-likelihoods, max rel diff 1.3e-16
+PASS  ns16_e509-513_E511_n50000_ns_r1t16_j139079149: final map (iteration 20), max |diff| / peak 2.51e-14
+PASS  ns16_e509-513_E511_n50000_ns_r1t16_j139079149: exposure map (built), max |diff| / peak 4.88e-15
+PASS  ns16_e509-513_E511_n50000_ns_r2t8_j139079149: log-likelihoods, max rel diff 1.3e-16
+PASS  ns16_e509-513_E511_n50000_ns_r2t8_j139079149: final map (iteration 20), max |diff| / peak 2.64e-14
+PASS  ns16_e509-513_E511_n50000_ns_r2t8_j139079149: exposure map (built), max |diff| / peak 4.88e-15
+PASS  ns16_e509-513_E511_n50000_ns_r4t4_j139079149: log-likelihoods, max rel diff 1.3e-16
+PASS  ns16_e509-513_E511_n50000_ns_r4t4_j139079149: final map (iteration 20), max |diff| / peak 2.18e-14
+PASS  ns16_e509-513_E511_n50000_ns_r4t4_j139079149: exposure map (built), max |diff| / peak 5.25e-15
+PASS  ns16_e509-513_E511_n50000_ns_r8t2_j139079149: log-likelihoods, max rel diff 1.3e-16
+PASS  ns16_e509-513_E511_n50000_ns_r8t2_j139079149: final map (iteration 20), max |diff| / peak 1.58e-14
+PASS  ns16_e509-513_E511_n50000_ns_r8t2_j139079149: exposure map (built), max |diff| / peak 5.61e-15
+
+all checks passed
+exit 0
+
+2026-12-12T12:16:04-05:00 node scaling PASSED

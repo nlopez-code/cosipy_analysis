@@ -1,0 +1,303 @@
+diff --git a/cosipy/interfaces/unbinned_image_data_interface_mono.py b/cosipy/interfaces/unbinned_image_data_interface_mono.py
+index 018f4c1..56cbcfd 100644
+--- a/cosipy/interfaces/unbinned_image_data_interface_mono.py
++++ b/cosipy/interfaces/unbinned_image_data_interface_mono.py
+@@ -1,4 +1,6 @@
+ import logging
++import mmap
++import multiprocessing
+ 
+ import healpy as hp
+ import numpy as np
+@@ -105,6 +107,7 @@ class UnbinnedImageDataInterfaceMono(ImageDeconvolutionDataInterfaceBase):
+         n_time_samples=50000,
+         event_fraction=1.0,
+         earth_occultation=True,
++        nprocs=1,
+         name="UnbinnedImageDataInterfaceMono",
+     ):
+         """
+@@ -210,6 +213,19 @@ class UnbinnedImageDataInterfaceMono(ImageDeconvolutionDataInterfaceBase):
+             visible at all times, e.g. to see how much occultation changes a
+             result.  The exposure and the per-event densities follow the same
+             setting, so they stay consistent either way.
++        nprocs : int, optional
++            Number of processes that build the response matrix and integrate
++            the exposure.  With more than 1, the pixels are split into
++            contiguous ranges, each built by a forked child process.  The
++            children share the parent's IRF copy-on-write, so the IRF is not
++            loaded or copied again, and write their rows straight into shared
++            memory.  This parallelizes the per-pixel Python work (spacecraft
++            visibility, occultation, photon lists), which the IRF thread pool
++            does not reach.  Each child evaluates the IRF in its own thread,
++            serially: the parent's IRF thread pool does not survive the fork.
++            The results are the same as with 1 (default), which keeps
++            everything in this process.  Needs the "fork" start method, so
++            POSIX only.
+         name : str, optional
+             Name of this dataset.
+         """
+@@ -228,6 +244,10 @@ class UnbinnedImageDataInterfaceMono(ImageDeconvolutionDataInterfaceBase):
+ 
+         self._earth_occultation = bool(earth_occultation)
+ 
++        self._nprocs = int(nprocs)
++        if self._nprocs < 1:
++            raise ValueError(f"nprocs must be at least 1, got {nprocs}")
++
+         self._nside = nside
+         self._npix = hp.nside2npix(nside)
+         self._pixarea = hp.nside2pixarea(nside, degrees=False)  # sr
+@@ -458,10 +478,7 @@ class UnbinnedImageDataInterfaceMono(ImageDeconvolutionDataInterfaceBase):
+             self._npix * self._n_events * 8 / 1024**3,
+         )
+ 
+-        matrix = np.zeros((self._npix, self._n_events), dtype=float)
+-        self._fill_response_rows(matrix, 0)
+-
+-        return matrix
++        return self._response_rows(0, self._npix)
+ 
+     def build_response_block(self, start, stop):
+         """Rows ``start:stop`` of :attr:`response_matrix`, shape ``(stop - start, n_events)``.
+@@ -490,7 +507,7 @@ class UnbinnedImageDataInterfaceMono(ImageDeconvolutionDataInterfaceBase):
+         """
+ 
+         start, stop, _ = slice(start, stop).indices(self._npix)
+-        block = np.zeros((max(stop - start, 0), self._n_events), dtype=float)
++        stop = max(stop, start)
+ 
+         logger.info(
+             "Building sky response rows %d:%d of %d x %d events (%.2f GB)...",
+@@ -498,12 +515,18 @@ class UnbinnedImageDataInterfaceMono(ImageDeconvolutionDataInterfaceBase):
+             stop,
+             self._npix,
+             self._n_events,
+-            block.nbytes / 1024**3,
++            (stop - start) * self._n_events * 8 / 1024**3,
+         )
+ 
+-        self._fill_response_rows(block, start)
++        return self._response_rows(start, stop)
++
++    def _response_rows(self, start, stop):
++        """Rows ``start:stop`` of the sky response, split over ``nprocs`` processes."""
+ 
+-        return block
++        def fill(out, lo, hi):
++            self._fill_response_rows(out, lo)
++
++        return self._rows_in_processes(start, stop, (self._n_events,), fill)
+ 
+     def _fill_response_rows(self, out, start):
+         """Fill ``out`` (shape ``(nrows, n_events)``) with rows ``start:start + nrows``."""
+@@ -643,7 +666,15 @@ class UnbinnedImageDataInterfaceMono(ImageDeconvolutionDataInterfaceBase):
+         return self._integrate_exposure(start, stop, self._n_time_samples)
+ 
+     def _integrate_exposure(self, first, last, n_time_samples):
+-        """Exposure of pixels ``first:last`` in cm^2 s sr, as a float64 array."""
++        """Exposure of pixels ``first:last`` in cm^2 s sr, split over ``nprocs`` processes."""
++
++        def fill(out, lo, hi):
++            out[:] = self._integrate_exposure_rows(lo, hi, n_time_samples)
++
++        return self._rows_in_processes(first, last, (), fill)
++
++    def _integrate_exposure_rows(self, first, last, n_time_samples):
++        """Exposure of pixels ``first:last`` in cm^2 s sr, as a float64 array, in this process."""
+ 
+         sc = self._sc_history
+         n_intervals = sc.nintervals
+@@ -724,6 +755,75 @@ class UnbinnedImageDataInterfaceMono(ImageDeconvolutionDataInterfaceBase):
+ 
+         return exposure
+ 
++    # ------------------------------------------------------------------
++    # Worker processes
++    # ------------------------------------------------------------------
++
++    def _rows_in_processes(self, start, stop, row_shape, fill):
++        """Per-pixel rows ``start:stop``, shape ``(stop - start,) + row_shape``.
++
++        ``fill(out, lo, hi)`` writes the rows of pixels ``lo:hi`` into
++        ``out``, an array of shape ``(hi - lo,) + row_shape``.  With
++        ``nprocs`` 1 it runs here.  Otherwise the range is split into
++        ``nprocs`` contiguous parts, each filled by a forked child process
++        into an anonymous shared memory map, which becomes the returned array
++        without a copy.  Each pixel's row is computed the same way whichever
++        process computes it.
++        """
++
++        n = max(stop - start, 0)
++        nprocs = min(self._nprocs, n)
++
++        if nprocs <= 1:
++            out = np.zeros((n,) + tuple(row_shape), dtype=float)
++            fill(out, start, start + n)
++            return out
++
++        # An anonymous MAP_SHARED mapping: inherited by the children, freed
++        # with the array, no named segment to leak if a process dies.
++        size = n * int(np.prod(row_shape, dtype=int)) * 8
++        buffer = mmap.mmap(-1, max(size, 8))
++        out = np.frombuffer(buffer, dtype=float, count=size // 8).reshape(
++            (n,) + tuple(row_shape)
++        )
++
++        edges = np.linspace(start, start + n, nprocs + 1).astype(int)
++        context = multiprocessing.get_context("fork")
++        processes = [
++            context.Process(
++                target=self._process_worker,
++                args=(fill, out[lo - start : hi - start], lo, hi),
++                name=f"{self.name}-rows-{lo}-{hi}",
++            )
++            for lo, hi in zip(edges[:-1], edges[1:])
++        ]
++
++        logger.info("Splitting pixels %d:%d over %d processes...", start, start + n, nprocs)
++
++        try:
++            for process in processes:
++                process.start()
++        finally:
++            for process in processes:
++                if process.pid is not None:
++                    process.join()
++
++        failed = [(p.name, p.exitcode) for p in processes if p.exitcode != 0]
++        if failed:
++            raise RuntimeError(f"worker processes failed (name, exit code): {failed}")
++
++        return out
++
++    def _process_worker(self, fill, out, lo, hi):
++        """Body of a forked worker: fill ``out`` with the rows of pixels ``lo:hi``."""
++
++        # The parent's IRF thread pool has no threads in this process, so a
++        # task submitted to it would never run.  Evaluate the IRF serially.
++        if getattr(self._irf, "_executor", None) is not None:
++            self._irf._executor = None
++
++        fill(out, lo, hi)
++
+     # ------------------------------------------------------------------
+     # Background models
+     # ------------------------------------------------------------------
+diff --git a/tests/interfaces/test_unbinned_image_data_interface_mono.py b/tests/interfaces/test_unbinned_image_data_interface_mono.py
+index 6612c38..a2d89c8 100644
+--- a/tests/interfaces/test_unbinned_image_data_interface_mono.py
++++ b/tests/interfaces/test_unbinned_image_data_interface_mono.py
+@@ -1,4 +1,5 @@
+ import logging
++from concurrent.futures import ThreadPoolExecutor
+ 
+ import healpy as hp
+ import numpy as np
+@@ -485,6 +486,106 @@ def test_exposure_block_uses_slice_semantics():
+     assert interface.build_exposure_block(10, 4).shape == (0,)
+ 
+ 
++class ThreadPoolIRF(FakeIRF):
++    """FakeIRF that, like IRFRelativeHistUnpolarized, evaluates through a thread pool."""
++
++    def __init__(self):
++        super().__init__()
++        self._executor = ThreadPoolExecutor(max_workers=2)
++        self._executor.submit(lambda: None).result()  # start a worker thread
++
++    def effective_area_cm2(self, photons):
++        compute = super().effective_area_cm2
++        if self._executor is None:
++            return compute(photons)
++        return self._executor.submit(compute, photons).result()
++
++
++class FailingIRF(FakeIRF):
++    def differential_effective_area_cm2(self, photons, events):
++        raise RuntimeError("IRF failure")
++
++
++@pytest.mark.parametrize("earth_occultation", [True, False])
++@pytest.mark.parametrize("nprocs", [2, 3])
++def test_processes_build_the_same_response(earth_occultation, nprocs):
++    live_fraction = np.linspace(0.5, 1.0, N_INTERVALS)
++    sc_history = make_history(live_fraction=live_fraction)
++    events = make_events(sc_history)
++
++    serial = make_interface(sc_history, events, earth_occultation=earth_occultation)
++    parallel = make_interface(sc_history, events, earth_occultation=earth_occultation,
++                              nprocs=nprocs)
++
++    np.testing.assert_array_equal(parallel.response_matrix, serial.response_matrix)
++    np.testing.assert_array_equal(parallel.build_response_block(5, 17),
++                                  serial.response_matrix[5:17])
++    assert parallel.build_response_block(5, 5).shape == (0, events.nevents)
++    assert parallel.build_response_block(-1, None).shape == (1, events.nevents)
++
++
++@pytest.mark.parametrize("earth_occultation", [True, False])
++@pytest.mark.parametrize("n_time_samples", [5000, 7])
++def test_processes_integrate_the_same_exposure(earth_occultation, n_time_samples):
++    live_fraction = np.linspace(0.5, 1.0, N_INTERVALS)
++    sc_history = make_history(live_fraction=live_fraction)
++    events = make_events(sc_history)
++    kwargs = dict(earth_occultation=earth_occultation, n_time_samples=n_time_samples,
++                  event_fraction=0.25)
++
++    serial = make_interface(sc_history, events, **kwargs)
++    parallel = make_interface(sc_history, events, nprocs=3, **kwargs)
++
++    np.testing.assert_allclose(parallel.exposure_map.contents,
++                               serial.exposure_map.contents, rtol=1e-12)
++    whole = np.asarray(serial._build_exposure_map(n_time_samples).contents)[:, 0]
++    np.testing.assert_allclose(parallel.build_exposure_block(5, 17), whole[5:17], rtol=1e-12)
++    assert parallel.build_exposure_block(17, 5).shape == (0,)
++
++
++def test_more_processes_than_pixels():
++    sc_history = make_history()
++    events = make_events(sc_history)
++    serial = make_interface(sc_history, events)
++    parallel = make_interface(sc_history, events, nprocs=NPIX + 5)
++
++    np.testing.assert_array_equal(parallel.build_response_block(0, 2),
++                                  serial.response_matrix[:2])
++
++
++def test_processes_do_not_use_the_parents_irf_thread_pool():
++    # A forked worker has none of the parent's threads; a task submitted to
++    # the inherited pool would never run, and the exposure would hang.
++    sc_history = make_history()
++    events = make_events(sc_history)
++    irf = ThreadPoolIRF()
++    executor = irf._executor
++
++    parallel = make_interface(sc_history, events, irf=irf, nprocs=2)
++    serial = make_interface(sc_history, events)
++
++    np.testing.assert_allclose(parallel.exposure_map.contents,
++                               serial.exposure_map.contents, rtol=1e-12)
++    assert irf._executor is executor  # only the workers drop it
++    irf._executor.shutdown()
++
++
++def test_failed_worker_raises():
++    sc_history = make_history()
++    events = make_events(sc_history)
++    interface = make_interface(sc_history, events, irf=FailingIRF(), nprocs=2)
++
++    with pytest.raises(RuntimeError, match="worker processes failed"):
++        interface.response_matrix
++
++
++@pytest.mark.parametrize("nprocs", [0, -1])
++def test_nprocs_must_be_positive(nprocs):
++    sc_history = make_history()
++    with pytest.raises(ValueError, match="nprocs"):
++        make_interface(sc_history, make_events(sc_history), nprocs=nprocs)
++
++
+ def test_events_in_dead_intervals_warn(caplog):
+     live_fraction = np.ones(N_INTERVALS)
+     live_fraction[0] = 0.0

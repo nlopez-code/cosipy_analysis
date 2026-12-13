@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Compare run_deconvolution.py runs that differ only in their thread count.
+"""Compare run_deconvolution.py runs that differ only in threads, MPI ranks or blocks.
 
     python pegasus/compare_thread_runs.py $COSI_BASE/results/ns16_*_t*_j*
 
 For each run directory, reads summary.json, iterations.json and the last
 model_iteration*.h5.  Prints the seconds spent in each phase and the speedup
 against the 1-thread run (or the fewest-thread run if there is no 1-thread
-one), then checks that the runs computed the same thing:
+one), a breakdown of the response and exposure builds where the runs
+recorded one (IRF interpolation, effective-area calls, visibility /
+occultation, everything else), and the peak memory.  Runs are ordered by
+total cores (MPI ranks x threads).  Then it checks that the runs computed
+the same thing:
 
   - same run key, nside and event count;
   - log-likelihood sequences equal to rtol 1e-10;
@@ -34,6 +38,28 @@ PHASES = [
     ("deconvolution_seconds", "deconv"),
     ("total_seconds", "total"),
 ]
+
+BREAKDOWN = [
+    ("response_interp_seconds", "R interp"),
+    ("response_aeff_seconds", "R aeff"),
+    ("response_occultation_seconds", "R occult"),
+    ("response_other_seconds", "R other"),
+    ("exposure_interp_seconds", "E interp"),
+    ("exposure_aeff_seconds", "E aeff"),
+    ("exposure_visibility_seconds", "E visib"),
+    ("exposure_other_seconds", "E other"),
+]
+
+
+def cores(summary):
+    """Cores the run used: MPI ranks x the larger of threads and worker processes."""
+    if summary.get("total_cores"):
+        return summary["total_cores"]
+    return (summary.get("mpi_ranks") or 1) * (summary.get("nthreads") or 1)
+
+
+def procs(summary):
+    return summary.get("nprocs") or 1
 
 
 def last_model(run_dir):
@@ -99,12 +125,13 @@ def main(argv):
         return 2
 
     runs = sorted((load(d) for d in argv),
-                  key=lambda r: (r["summary"].get("nthreads") or 0))
+                  key=lambda r: (cores(r["summary"]), r["summary"].get("mpi_ranks") or 1,
+                                 procs(r["summary"])))
     base = runs[0]
     ok = True
 
     # --- Timings ---
-    header = f"{'threads':>7} {'host':<10} {'job':>9}"
+    header = f"{'ranks':>5} {'procs':>5} {'threads':>7} {'host':<10} {'job':>9}"
     for _, label in PHASES:
         header += f" {label:>12} {'x':>6}"
     print(header)
@@ -112,7 +139,8 @@ def main(argv):
 
     for run in runs:
         s = run["summary"]
-        line = (f"{s.get('nthreads', '?'):>7} {str(s.get('hostname', '?')).split('.')[0]:<10} "
+        line = (f"{s.get('mpi_ranks') or 1:>5} {procs(s):>5} {s.get('nthreads', '?'):>7} "
+                f"{str(s.get('hostname', '?')).split('.')[0]:<10} "
                 f"{str(s.get('slurm_job_id') or '-'):>9}")
         for field, _ in PHASES:
             value, ref = s.get(field), base["summary"].get(field)
@@ -120,8 +148,34 @@ def main(argv):
             line += f" {fmt_seconds(value):>12} {speedup:>6}"
         print(line)
 
-    print(f"\nspeedups are against the {base['summary'].get('nthreads')}-thread run "
+    print(f"\nspeedups are against the {cores(base['summary'])}-core run "
           f"({base['dir'].name})")
+
+    # --- Breakdown and memory, where recorded ---
+    if any(r["summary"].get(k) is not None for r in runs for k, _ in BREAKDOWN):
+        print("\nseconds inside each phase (aeff includes interp; other = the rest of the phase;\n"
+              "with procs > 1, the clocks are the mean per worker process)")
+        header = f"{'ranks':>5} {'procs':>5} {'threads':>7}"
+        for _, label in BREAKDOWN:
+            header += f" {label:>9}"
+        header += f" {'peak GB':>8} {'eff %':>6}"
+        print(header)
+        print("-" * len(header))
+        base_total = base["summary"].get("total_seconds")
+        for run in runs:
+            s = run["summary"]
+            line = f"{s.get('mpi_ranks') or 1:>5} {procs(s):>5} {s.get('nthreads', '?'):>7}"
+            for field, _ in BREAKDOWN:
+                value = s.get(field)
+                line += f" {'-' if value is None else f'{value:,.1f}':>9}"
+            peak = s.get("peak_rss_gb_total")
+            line += f" {'-' if peak is None else f'{peak:,.1f}':>8}"
+            # Parallel efficiency of the whole run against the base run.
+            total = s.get("total_seconds")
+            eff = (100.0 * base_total * cores(base["summary"]) / (total * cores(s))
+                   if total and base_total else None)
+            line += f" {'-' if eff is None else f'{eff:,.0f}':>6}"
+            print(line)
 
     cached = [r["dir"].name for r in runs if r["summary"].get("response_matrix_cached")]
     if cached:

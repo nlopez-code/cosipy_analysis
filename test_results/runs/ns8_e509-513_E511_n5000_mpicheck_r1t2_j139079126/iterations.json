@@ -1,0 +1,23 @@
+[
+  {
+    "iteration": 1,
+    "log_likelihood": -46474.32147971857,
+    "expected_counts": 4902.845220682482,
+    "total_flux": 0.24921412846639063,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 2,
+    "log_likelihood": -45806.18519551727,
+    "expected_counts": 4832.037995328517,
+    "total_flux": 0.2614097327620817,
+    "background_normalization": {}
+  },
+  {
+    "iteration": 3,
+    "log_likelihood": -45463.260103917324,
+    "expected_counts": 4910.733381281524,
+    "total_flux": 0.2732190303594519,
+    "background_normalization": {}
+  }
+]

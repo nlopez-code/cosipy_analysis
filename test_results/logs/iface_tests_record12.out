@@ -1,0 +1,131 @@
+srun: job 139079835 queued and waiting for resources
+srun: job 139079835 has been allocated resources
+
+CondaError: Run 'conda init' before 'conda deactivate'
+
+host cpu007 job 139079835
+da7c3e5 Updated names for interfaces
+ M cosipy/interfaces/unbinned_image_data_interface_mono.py
+ M tests/interfaces/test_unbinned_image_data_interface_mono.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /CCAS/home/g24626294/envs/cosipy/bin/python
+cachedir: .pytest_cache
+rootdir: /gpfs/automountdir/gpfs/scratch/guiriecgrp/g24626294/cosi/NicoFork
+configfile: pyproject.toml
+plugins: anyio-4.16.0, platformdirs-4.14.10
+collecting ... collected 0 items / 2 errors
+
+==================================== ERRORS ====================================
+_ ERROR collecting tests/interfaces/test_unbinned_image_data_interface_mono.py _
+tests/interfaces/test_unbinned_image_data_interface_mono.py:15: in <module>
+    from cosipy.image_deconvolution import (
+cosipy/image_deconvolution/__init__.py:1: in <module>
+    from .image_deconvolution import ImageDeconvolution, ParallelImageDeconvolution
+cosipy/image_deconvolution/image_deconvolution.py:10: in <module>
+    from .data_interfaces.data_interface_collection import DataInterfaceCollection
+cosipy/image_deconvolution/data_interfaces/__init__.py:4: in <module>
+    from .dataIF_Parallel import DataIF_Parallel
+cosipy/image_deconvolution/data_interfaces/dataIF_Parallel.py:11: in <module>
+    from mpi4py import MPI
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1322: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:1262: in _find_spec
+    ???
+/CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/mpi4py/_mpiabi.py:290: in find_spec
+    mpiabi_suffix = _get_mpiabi_suffix(fullname)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/mpi4py/_mpiabi.py:276: in _get_mpiabi_suffix
+    mpiabi = _get_mpiabi()
+             ^^^^^^^^^^^^^
+/CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/mpi4py/_mpiabi.py:258: in _get_mpiabi
+    mpiabi = _get_mpiabi_from_libmpi(libmpi)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/mpi4py/_mpiabi.py:217: in _get_mpiabi_from_libmpi
+    lib = _dlopen_libmpi(libmpi)
+          ^^^^^^^^^^^^^^^^^^^^^^
+/CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/mpi4py/_mpiabi.py:210: in _dlopen_libmpi
+    raise RuntimeError("\n".join(errors))
+E   RuntimeError: cannot load MPI library
+E   /CCAS/home/g24626294/.local/lib: cannot open shared object file: No such file or directory
+E   /CCAS/home/g24626294/envs/cosipy/lib/libmpi.so: cannot open shared object file: No such file or directory
+E   /CCAS/home/g24626294/envs/cosipy/lib/libmpi.so.12: cannot open shared object file: No such file or directory
+E   /CCAS/home/g24626294/envs/cosipy/lib/libmpi.so.40: cannot open shared object file: No such file or directory
+E   libmpi.so: cannot open shared object file: No such file or directory
+E   libmpi.so.12: cannot open shared object file: No such file or directory
+E   libmpi.so.40: cannot open shared object file: No such file or directory
+------------------------------- Captured stderr --------------------------------
+12:21:49 WARNING   The naima package is not available. Models    functions.py:43
+                  that depend on it will not be available                       
+         WARNING   The GSL library or the pygsl wrapper cannot   functions.py:65
+                  be loaded. Models that depend on it will not                  
+                  be available.                                                 
+         WARNING   The ebltable package is not available.       absorption.py:33
+                  Models that depend on it will not be                          
+                  available                                                     
+12:21:49 INFO      Starting 3ML!                                  __init__.py:44
+         WARNING   WARNINGs here are NOT errors                   __init__.py:45
+         WARNING   but are inform you about optional packages     __init__.py:46
+                  that can be installed                                         
+         WARNING    to disable these messages, turn off           __init__.py:47
+                  start_warning in your config file                             
+         WARNING   no display variable set. using backend for     __init__.py:53
+                  graphics without display (agg)                                
+12:21:50 WARNING   ROOT minimizer not available             minimization.py:1208
+         WARNING   Multinest minimizer not available        minimization.py:1218
+         WARNING   PyGMO is not available                   minimization.py:1228
+         WARNING   Could not import plugin FermiLATLike.py. Do   __init__.py:126
+                  you have the relative instrument software                     
+                  installed and configured?                                     
+WARNING: AstropyDeprecationWarning: astroquery.vo_conesearch was deprecated in version 0.4.12 and will be removed in a future version; where possible, use PyVO SCS instead. [astroquery.vo_conesearch]
+         WARNING   No fermitools installed           lat_transient_builder.py:44
+         WARNING   Env. variable OMP_NUM_THREADS is not set.     __init__.py:335
+                  Please set it to 1 for optimal performances in                
+                  3ML                                                           
+         WARNING   Env. variable MKL_NUM_THREADS is not set.     __init__.py:335
+                  Please set it to 1 for optimal performances in                
+                  3ML                                                           
+         WARNING   Env. variable NUMEXPR_NUM_THREADS is not set. __init__.py:335
+                  Please set it to 1 for optimal performances in                
+                  3ML                                                           
+_ ERROR collecting tests/interfaces/test_unbinned_image_data_interface_mpi.py __
+tests/interfaces/test_unbinned_image_data_interface_mpi.py:24: in <module>
+    from cosipy.image_deconvolution import (
+cosipy/image_deconvolution/__init__.py:5: in <module>
+    from .data_interfaces.dataIF_Parallel import DataIF_Parallel
+cosipy/image_deconvolution/data_interfaces/__init__.py:4: in <module>
+    from .dataIF_Parallel import DataIF_Parallel
+cosipy/image_deconvolution/data_interfaces/dataIF_Parallel.py:11: in <module>
+    from mpi4py import MPI
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1322: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:1262: in _find_spec
+    ???
+/CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/mpi4py/_mpiabi.py:290: in find_spec
+    mpiabi_suffix = _get_mpiabi_suffix(fullname)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/mpi4py/_mpiabi.py:276: in _get_mpiabi_suffix
+    mpiabi = _get_mpiabi()
+             ^^^^^^^^^^^^^
+/CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/mpi4py/_mpiabi.py:258: in _get_mpiabi
+    mpiabi = _get_mpiabi_from_libmpi(libmpi)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/mpi4py/_mpiabi.py:217: in _get_mpiabi_from_libmpi
+    lib = _dlopen_libmpi(libmpi)
+          ^^^^^^^^^^^^^^^^^^^^^^
+/CCAS/home/g24626294/envs/cosipy/lib/python3.12/site-packages/mpi4py/_mpiabi.py:210: in _dlopen_libmpi
+    raise RuntimeError("\n".join(errors))
+E   RuntimeError: cannot load MPI library
+E   /CCAS/home/g24626294/.local/lib: cannot open shared object file: No such file or directory
+E   /CCAS/home/g24626294/envs/cosipy/lib/libmpi.so: cannot open shared object file: No such file or directory
+E   /CCAS/home/g24626294/envs/cosipy/lib/libmpi.so.12: cannot open shared object file: No such file or directory
+E   /CCAS/home/g24626294/envs/cosipy/lib/libmpi.so.40: cannot open shared object file: No such file or directory
+E   libmpi.so: cannot open shared object file: No such file or directory
+E   libmpi.so.12: cannot open shared object file: No such file or directory
+E   libmpi.so.40: cannot open shared object file: No such file or directory
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+============================== 2 errors in 4.62s ===============================
+pytest exit 2

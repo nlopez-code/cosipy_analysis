@@ -57,7 +57,9 @@ import json
 import time
 import shutil
 import socket
+import resource
 import logging
+import multiprocessing
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -207,6 +209,21 @@ RUN_TAG   = _env("COSI_RUN_TAG", "")
 STAGE       = _env("COSI_STAGE", "full")
 N_BLOCKS    = _env("COSI_N_BLOCKS", None, int)
 BLOCK_INDEX = _env("COSI_BLOCK_INDEX", _env("SLURM_ARRAY_TASK_ID", None, int), int)
+
+# COSI_MPI=1: run under mpirun with the events split over the MPI processes
+# (UnbinnedImageDataInterfaceMonoMPI on NicoFork unbinned-mpi).  Each process
+# loads its own IRF, builds the response for its block of the events, and
+# the Richardson-Lucy sums are combined with allreduce.  Only rank 0 writes
+# results.  Not combined with blocks, the response cache or a background.
+USE_MPI     = _env("COSI_MPI", False, _bool)
+
+# COSI_NPROCS=N: build the response matrix and integrate the exposure in N
+# forked processes (the interface's nprocs).  They share the IRF
+# copy-on-write and split the pixels, so the per-pixel Python work runs in
+# parallel too.  Each process evaluates the IRF serially; COSI_NTHREADS
+# still sets the IRF thread pool (unused by the workers) and the BLAS
+# threads of the deconvolution.  Not combined with COSI_MPI.
+NPROCS      = _env("COSI_NPROCS", 1, int)
 
 # --- Background --------------------------------------------------------
 # One of:
@@ -1413,6 +1430,33 @@ if __name__ == "__main__":
 
     unbinned_interface._MAX_PHOTONS_PER_CALL = EXPOSURE_PHOTONS_PER_CALL
 
+    MPI_COMM, RANK, N_RANKS = None, 0, 1
+    if NPROCS < 1:
+        raise SystemExit(f"COSI_NPROCS must be at least 1, got {NPROCS}")
+    if USE_MPI:
+        if NPROCS > 1:
+            raise SystemExit("COSI_MPI=1 cannot be combined with COSI_NPROCS > 1")
+        if STAGE != "full" or N_BLOCKS is not None:
+            raise SystemExit("COSI_MPI=1 cannot be combined with COSI_STAGE / COSI_N_BLOCKS")
+        if BACKGROUND:
+            raise SystemExit("COSI_MPI=1 runs without a background model only")
+        from mpi4py import MPI
+        from cosipy.interfaces.unbinned_image_data_interface_mpi import (
+            UnbinnedImageDataInterfaceMonoMPI,
+            event_block,
+        )
+        from cosipy.image_deconvolution.image_deconvolution import ParallelImageDeconvolution
+        MPI_COMM = MPI.COMM_WORLD
+        RANK, N_RANKS = MPI_COMM.Get_rank(), MPI_COMM.Get_size()
+        if RANK:  # only rank 0 narrates
+            logging.getLogger().setLevel(logging.WARNING)
+            logging.getLogger("cosipy").setLevel(logging.WARNING)
+            log.setLevel(logging.WARNING)
+        log.info("MPI: %d process(es), %d IRF thread(s) each", N_RANKS, NTHREADS)
+        if CACHE:
+            log.info("COSI_MPI=1: the response cache is not used")
+            CACHE = False
+
     log.info("cosipy from %s", os.path.dirname(cosipy.__file__))
 
     # Only the parent here: the run's own directory is named after the event
@@ -1608,6 +1652,13 @@ if __name__ == "__main__":
     out_dir = os.path.join(RESULTS_ROOT, f"{key}_{RUN_TAG}" if RUN_TAG else key)
     log.info("Run key %s -> %s", key, out_dir)
 
+    # Under MPI each process keeps a contiguous block of the final event list
+    # (every process built the same list above).
+    n_events_global = int(events.nevents)
+    if MPI_COMM is not None:
+        events = _rebuild(events, np.arange(n_events_global)[event_block(n_events_global, MPI_COMM)])
+        log.info("Rank 0 holds %d of %d events", events.nevents, n_events_global)
+
     # --- Response ---------------------------------------------------------
     # copy=False: the contents are loaded once and __init__ divides them by
     # the per-bin phase space in place.  Copying first would need them twice.
@@ -1624,20 +1675,84 @@ if __name__ == "__main__":
     irf_load_seconds = time.time() - t0
     log.info("... %.1f s", irf_load_seconds)
 
-    # Time spent inside the IRF's interpolation -- the only part the nthreads
-    # pool parallelizes -- so the serial share of each phase is visible.
-    # Wraps this instance's method only; histpy and the class are untouched.
-    interp_clock = {"seconds": 0.0}
-    _irf_interp = irf._parallel_interp
+    # Where the time goes inside the response and exposure builds.  Each
+    # clock wraps one method of one instance (histpy, cosipy classes and the
+    # other instances are untouched) and adds its wall time:
+    #   interp      IRF interpolation -- the only part the nthreads pool
+    #               parallelizes; nested inside the two below
+    #   aeff        irf.effective_area_cm2 (exposure), interp included
+    #   daeff       irf.differential_effective_area_cm2 (response), interp included
+    #   visibility  sc_history.get_source_visibility (exposure livetime and
+    #               occultation per pixel)
+    #   occultation the interface's per-event Earth occultation (response);
+    #               wrapped once the interface exists
+    #
+    # The clocks live in shared memory so that the forked worker processes
+    # of COSI_NPROCS add to them as well.  There they sum seconds over the
+    # workers; breakdown() divides by NPROCS to give the mean per worker,
+    # comparable with the wall time of the phase.
+    class SharedClocks:
+        names = ("interp", "aeff", "daeff", "visibility", "occultation")
 
-    def _timed_interp(*args, **kwargs):
-        t = time.perf_counter()
-        try:
-            return _irf_interp(*args, **kwargs)
-        finally:
-            interp_clock["seconds"] += time.perf_counter() - t
+        def __init__(self):
+            context = multiprocessing.get_context("fork")
+            self._values = context.RawArray("d", len(self.names))
+            self._lock = context.Lock()
 
-    irf._parallel_interp = _timed_interp
+        def keys(self):
+            return self.names
+
+        def __iter__(self):
+            return iter(self.names)
+
+        def __getitem__(self, name):
+            return self._values[self.names.index(name)]
+
+        def add(self, name, seconds):
+            with self._lock:
+                self._values[self.names.index(name)] += seconds
+
+    clocks = SharedClocks()
+
+    def _time_method(obj, name, clock):
+        method = getattr(obj, name)
+
+        def timed(*args, **kwargs):
+            t = time.perf_counter()
+            try:
+                return method(*args, **kwargs)
+            finally:
+                clocks.add(clock, time.perf_counter() - t)
+
+        setattr(obj, name, timed)
+
+    _time_method(irf, "_parallel_interp", "interp")
+    _time_method(irf, "effective_area_cm2", "aeff")
+    _time_method(irf, "differential_effective_area_cm2", "daeff")
+    _time_method(sc_history, "get_source_visibility", "visibility")
+
+    def time_occultation(interface):
+        _time_method(interface._sc_at_events, "_get_earth_occ", "occultation")
+
+    def breakdown(kind, before, total, after=None):
+        """Seconds per clock between ``before`` and ``after`` (copies of
+        ``clocks``; ``after`` defaults to now) for one phase.
+
+        ``kind`` is "response" or "exposure".  ``other`` is what is left of
+        ``total``: Python and numpy work outside the IRF and visibility calls.
+        """
+        after = clocks if after is None else after
+        d = {k: (after[k] - before[k]) / NPROCS for k in clocks}
+        if kind == "response":
+            parts = {"interp": d["interp"], "aeff": d["daeff"],
+                     "occultation": d["occultation"]}
+            other = total - d["daeff"] - d["occultation"]
+        else:
+            parts = {"interp": d["interp"], "aeff": d["aeff"],
+                     "visibility": d["visibility"]}
+            other = total - d["aeff"] - d["visibility"]
+        parts["other"] = other
+        return {f"{kind}_{k}_seconds": v for k, v in parts.items()}
 
     # --- Block stage: one block of response rows, then stop ----------------
     # No background model: the response does not depend on it.
@@ -1654,21 +1769,26 @@ if __name__ == "__main__":
             energy_edges=[E_MIN_KEV, E_MAX_KEV],
             event_fraction=sampling_fraction,
             earth_occultation=EARTH_OCCULTATION,
+            nprocs=NPROCS,
         )
         interface_seconds = time.time() - t0
 
+        time_occultation(block_interface)
+
         t0 = time.time()
-        interp_before = interp_clock["seconds"]
+        before = dict(clocks)
         block = block_interface.build_response_block(start, stop)
         block_seconds = time.time() - t0
-        block_interp_seconds = interp_clock["seconds"] - interp_before
+        block_interp_seconds = (clocks["interp"] - before["interp"]) / NPROCS
+        block_breakdown = breakdown("response", before, block_seconds)
 
         # The same pixels' exposure, so the final job does not integrate it.
         t0 = time.time()
-        interp_before = interp_clock["seconds"]
+        before = dict(clocks)
         exposure_block = block_interface.build_exposure_block(start, stop)
         exposure_block_seconds = time.time() - t0
-        exposure_block_interp_seconds = interp_clock["seconds"] - interp_before
+        exposure_block_interp_seconds = (clocks["interp"] - before["interp"]) / NPROCS
+        exposure_block_breakdown = breakdown("exposure", before, exposure_block_seconds)
 
         info = {
             "finished": datetime.now(timezone.utc).isoformat(),
@@ -1679,6 +1799,7 @@ if __name__ == "__main__":
             "npix": npix,
             "n_events": int(events.nevents),
             "nthreads": NTHREADS,
+            "nprocs": NPROCS,
             "hostname": socket.gethostname(),
             "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
             "slurm_array_job_id": os.environ.get("SLURM_ARRAY_JOB_ID"),
@@ -1690,6 +1811,9 @@ if __name__ == "__main__":
             "block_nonzero": int(np.count_nonzero(block)),
             "exposure_block_seconds": exposure_block_seconds,
             "exposure_block_interp_seconds": exposure_block_interp_seconds,
+            **block_breakdown,
+            **exposure_block_breakdown,
+            "peak_rss_gb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024**2,
             "total_seconds": time.time() - t_run,
         }
         path = save_block(key, N_BLOCKS, BLOCK_INDEX, block, exposure_block, info)
@@ -1746,8 +1870,7 @@ if __name__ == "__main__":
                         "exposure was blocked) -- integrating it here instead.")
 
     # --- Interface --------------------------------------------------------
-    t0 = time.time()
-    interface = UnbinnedImageDataInterfaceMono(
+    interface_kwargs = dict(
         irf=irf,
         events=events,
         nside=NSIDE,
@@ -1759,7 +1882,19 @@ if __name__ == "__main__":
         earth_occultation=EARTH_OCCULTATION,
         exposure_map=blocked_exposure,
     )
+    if NPROCS > 1:
+        interface_kwargs["nprocs"] = NPROCS
+    t0 = time.time()
+    before_interface = dict(clocks)
+    if MPI_COMM is not None:
+        # Collective: integrates the exposure here, split by pixel over the
+        # processes, so the exposure is timed by the constructor.
+        interface = UnbinnedImageDataInterfaceMonoMPI(**interface_kwargs, comm=MPI_COMM)
+    else:
+        interface = UnbinnedImageDataInterfaceMono(**interface_kwargs)
     interface_seconds = time.time() - t0
+    after_interface = dict(clocks)
+    time_occultation(interface)
     log.info("Interface built in %.1f s", interface_seconds)
 
     # With injection the answer is known: the list holds exactly
@@ -1785,6 +1920,7 @@ if __name__ == "__main__":
 
     response_matrix_seconds = None
     response_interp_seconds = None
+    response_breakdown = {}
     response_matrix_cached = bool(CACHE and os.path.exists(cache_path))
 
     if N_BLOCKS is not None:
@@ -1797,34 +1933,43 @@ if __name__ == "__main__":
         interface._response_matrix = np.load(cache_path)
     else:
         t0 = time.time()
-        interp_before = interp_clock["seconds"]
+        before = dict(clocks)
         matrix = interface.response_matrix
         response_matrix_seconds = time.time() - t0
-        response_interp_seconds = interp_clock["seconds"] - interp_before
+        response_interp_seconds = (clocks["interp"] - before["interp"]) / NPROCS
+        response_breakdown = breakdown("response", before, response_matrix_seconds)
         log.info("Response matrix built in %.1f s, %.1f s (%.0f%%) of it in the "
                  "IRF interpolation: sum=%.4g", response_matrix_seconds,
                  response_interp_seconds,
                  100.0 * response_interp_seconds / max(response_matrix_seconds, 1e-9),
                  matrix.sum())
-        if CACHE:
+        if CACHE and MPI_COMM is None:
             np.save(cache_path, matrix)
             log.info("Cached the response matrix in %s", cache_path)
 
-    if not np.any(interface.response_matrix > 0):
+    any_positive = bool(np.any(interface.response_matrix > 0))
+    if MPI_COMM is not None:
+        any_positive = bool(MPI_COMM.allreduce(int(any_positive)))
+    if not any_positive:
         raise RuntimeError(
             "The response matrix is identically zero -- usually a coordinate "
             "convention or energy range mismatch.")
 
     # How sparse is it?  Decides whether sparse storage is worth building.
     # Counted a block of rows at a time so no matrix-sized temporary is made.
-    response_max = float(np.max(interface.response_matrix))
+    response_max = float(np.max(interface.response_matrix)) if interface.response_matrix.size else 0.0
+    if MPI_COMM is not None:
+        response_max = MPI_COMM.allreduce(response_max, op=MPI.MAX)
     n_nonzero = n_above = 0
     for start in range(0, npix, 1024):
         rows = interface.response_matrix[start:start + 1024]
         n_nonzero += int(np.count_nonzero(rows))
         n_above += int(np.count_nonzero(rows > 1e-6 * response_max))
-    response_nonzero_fraction = n_nonzero / interface.response_matrix.size
-    response_above_1e6_fraction = n_above / interface.response_matrix.size
+    n_entries = int(interface.response_matrix.size)
+    if MPI_COMM is not None:
+        n_nonzero, n_above, n_entries = (MPI_COMM.allreduce(v) for v in (n_nonzero, n_above, n_entries))
+    response_nonzero_fraction = n_nonzero / n_entries
+    response_above_1e6_fraction = n_above / n_entries
     log.info("Response matrix: %.4g of the entries are nonzero, %.4g are above "
              "1e-6 of the maximum", response_nonzero_fraction,
              response_above_1e6_fraction)
@@ -1833,15 +1978,24 @@ if __name__ == "__main__":
     # pool like the response matrix, so it gets its own timer.  With blocks
     # it was integrated by the block jobs and this costs nothing.
     t0 = time.time()
-    interp_before = interp_clock["seconds"]
+    before = dict(clocks)
     exposure = np.asarray(interface.exposure_map.contents)[:, 0]
     exposure_seconds = time.time() - t0
-    exposure_interp_seconds = interp_clock["seconds"] - interp_before
+    exposure_interp_seconds = (clocks["interp"] - before["interp"]) / NPROCS
+    exposure_breakdown = breakdown("exposure", before, exposure_seconds)
+    if MPI_COMM is not None:
+        # Integrated in the constructor (this process's share of the pixels,
+        # then an allreduce): take its time from there.
+        exposure_seconds = interface_seconds
+        exposure_interp_seconds = after_interface["interp"] - before_interface["interp"]
+        exposure_breakdown = breakdown("exposure", before_interface,
+                                       interface_seconds, after_interface)
     log.info("Exposure map (%.1f s): %.4g cm^2 s sr total, min=%.4g max=%.4g",
              exposure_seconds, exposure.sum(), exposure.min(), exposure.max())
 
     # --- Deconvolution ----------------------------------------------------
-    image_decon = ImageDeconvolution()
+    image_decon = (ParallelImageDeconvolution(MPI_COMM) if MPI_COMM is not None
+                   else ImageDeconvolution())
     image_decon.set_dataset(DataInterfaceCollection([interface]))
     image_decon.read_parameterfile(PARFILE)
 
@@ -1868,6 +2022,29 @@ if __name__ == "__main__":
     t0 = time.time()
     image_decon.run_deconvolution()
     t_decon = time.time() - t0
+
+    # Per-process numbers, gathered on rank 0; the other ranks are done.
+    rank_stats = {
+        "rank": RANK,
+        "hostname": socket.gethostname(),
+        "n_events": int(events.nevents),
+        "response_matrix_seconds": response_matrix_seconds,
+        **response_breakdown,
+        "peak_rss_gb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024**2,
+    }
+    if MPI_COMM is not None:
+        rank_stats = MPI_COMM.gather(rank_stats, root=0)
+        if RANK:
+            raise SystemExit(0)
+        # The response phase lasts as long as its slowest process.
+        slowest = max(rank_stats, key=lambda r: r["response_matrix_seconds"] or 0.0)
+        response_matrix_seconds = slowest["response_matrix_seconds"]
+        response_breakdown = {k: v for k, v in slowest.items() if k.startswith("response_") and k.endswith("_seconds") and k != "response_matrix_seconds"}
+        response_interp_seconds = response_breakdown.get("response_interp_seconds")
+        peak_rss_total_gb = sum(r["peak_rss_gb"] for r in rank_stats)
+    else:
+        rank_stats = [rank_stats]
+        peak_rss_total_gb = rank_stats[0]["peak_rss_gb"]
 
     results = image_decon.results
     if not results:
@@ -1910,7 +2087,7 @@ if __name__ == "__main__":
                     deltas[deltas <= -1e-6])
 
     log.info("<N_tot> converged to %.1f against %d observed events "
-             "(ratio %.3f)", n_tot, events.nevents, n_tot / events.nevents)
+             "(ratio %.3f)", n_tot, n_events_global, n_tot / n_events_global)
     log.info("final model: min=%.4g max=%.4g mean=%.4g %s",
              final_map.min(), final_map.max(), final_map.mean(),
              final_model.unit)
@@ -1948,8 +2125,8 @@ if __name__ == "__main__":
         "npix": npix,
         "earth_occultation": EARTH_OCCULTATION,
         "exposure_photons_per_call": EXPOSURE_PHOTONS_PER_CALL,
-        "n_events": int(events.nevents),
-        "n_source_events": int(events.nevents) - n_background,
+        "n_events": n_events_global,
+        "n_source_events": n_events_global - n_background,
         "n_background_events": n_background,
         "background_models": list(background_models),
         "background_type": BACKGROUND if background_models else None,
@@ -1991,6 +2168,22 @@ if __name__ == "__main__":
         # Seconds inside the IRF interpolation (the threaded part) per phase.
         "response_interp_seconds": response_interp_seconds,
         "exposure_interp_seconds": exposure_interp_seconds,
+        # Breakdown of the response and exposure builds (seconds; aeff
+        # includes interp, other = the rest of the phase).  Under MPI the
+        # response numbers are the slowest process's.
+        **response_breakdown,
+        **exposure_breakdown,
+        "mpi_ranks": N_RANKS,
+        "nprocs": NPROCS,
+        "total_cores": N_RANKS * max(NTHREADS, NPROCS),
+        "peak_rss_gb_total": peak_rss_total_gb,
+        # Largest RSS of any COSI_NPROCS worker.  It counts the IRF pages the
+        # worker shares copy-on-write with this process, so workers do not
+        # add up; the job's real peak is Slurm's (seff / sacct MaxRSS).
+        "peak_rss_gb_largest_worker": (
+            resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024**2
+            if NPROCS > 1 else None),
+        "ranks": rank_stats,
         "response_nonzero_fraction": response_nonzero_fraction,
         "response_above_1e-6_max_fraction": response_above_1e6_fraction,
         # Set when the matrix was assembled from block jobs (COSI_N_BLOCKS).

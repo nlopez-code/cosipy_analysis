@@ -17,3 +17,8 @@ This folder is in the cosipy_analysis repo: commit it so it survives the
 06  2026-12-11  PASS    Blocked response+exposure smoke (exact; 461->53 s) 139071919, 139071920
 07  2026-12-11  PASS    Interface tests on unbinned-mpi (74 passed, 1 skip) 139075164
 08  2026-12-11  PASS    Blocked smoke on unbinned-mpi (exact; da7c3e5)     139075172, 139075173
+09  2026-12-12  FAIL    MPI check on nano: node out of RAM (MPI works)   139079082
+10  2026-12-12  PASS    MPI check on cpu: 2 ranks == serial (map 5e-16)   139079126
+11  2026-12-12  PASS    Node scaling: MPI 8x2 1.75x best threads; 14 GB/rank 139079149
+12  2026-12-12  PASS    Interface tests with nprocs fork pool (87 passed) 139079839
+13  2026-12-12  PASS    Process sweep: 16 procs 8.1x build, exact; beats MPI 139079844

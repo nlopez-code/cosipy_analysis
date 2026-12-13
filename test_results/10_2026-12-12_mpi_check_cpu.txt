@@ -1,0 +1,79 @@
+TEST:     MPI check on cpu: mpi4py on a compute node + 2-rank run vs serial (rerun of 09)
+DATE:     2026-12-12
+STATUS:   PASS
+
+PURPOSE
+  Same as record 09, on the cpu partition: before the node scaling job,
+  check that mpi4py 4.1.2 (Open MPI 4.1.6 module) initializes on a compute
+  node alone and under mpirun, and that the COSI_MPI=1 mode of
+  run_deconvolution.py (events split over ranks,
+  UnbinnedImageDataInterfaceMonoMPI + ParallelImageDeconvolution) agrees
+  with a serial run of the same settings in the same allocation. First
+  run with the new method clocks (response/exposure breakdown).
+
+SETUP
+  NSIDE 8 (768 pixels), 5,000 events (509-513 keV, >= 1 cm), 3 iterations,
+  no background, occultation on, cache off, 2 IRF threads per process.
+  Serial 1 x 2 threads, then MPI 2 ranks x 2 threads (2,500 events each).
+
+CODE
+  NicoFork  unbinned-mpi @ da7c3e5 (clean).
+  cosipy_analysis  runDeconvo @ 1918ba7 + uncommitted (as in record 09;
+  mpi_check.sbatch now on cpu, 1 h).
+
+JOBS
+  139079126  mpi_check  cpu, 2 tasks x 2 cpus, 48G, 1 h  node cpu112
+  Elapsed 00:05:22, peak 28.2 GB (the two MPI ranks together), CPU eff 42%
+
+COMMAND
+  sbatch pegasus/mpi_check.sbatch
+
+RESULT
+  PASS  mpi4py alone: rank 0 of 1, Open MPI v4.1.6
+  PASS  mpirun -n 2: ranks 0 and 1, allreduce sum 3
+  PASS  serial 1 x 2 run, exit 0
+  PASS  MPI 2 x 2 run, exit 0; only rank 0 wrote results
+  PASS  MPI vs serial: log-likelihoods max rel diff 0, final map 4.7e-16 of
+        peak, exposure map diff 0
+
+  compare_thread_runs.py output:
+    ranks threads host             job     IRF load      x    interface      x  resp matrix      x     exposure      x       deconv      x        total      x
+    ----------------------------------------------------------------------------------------------------------------------------------------------------------
+        1       2 cpu112     139079126         30.1   1.00          0.2   1.00         27.2   1.00         59.0   1.00          0.0   1.00        140.7   1.00
+        2       2 cpu112     139079126         34.6   0.87         36.2   0.01         15.6   1.74         36.2   1.63          0.0   1.35        110.5   1.27
+    
+    speedups are against the 2-core run (ns8_e509-513_E511_n5000_mpicheck_r1t2_j139079126)
+    
+    seconds inside each phase (aeff includes interp; other = the rest of the phase)
+    ranks threads  R interp    R aeff  R occult   R other  E interp    E aeff   E visib   E other  peak GB  eff %
+    -------------------------------------------------------------------------------------------------------------
+        1       2      21.4      26.1       0.1       1.0      13.4      13.4      39.2       6.4     13.9    100
+        2       2      13.7      15.3       0.0       0.3       7.7       7.7      23.6       4.8     28.2     64
+    
+    PASS  ns8_e509-513_E511_n5000_mpicheck_r2t2_j139079126: log-likelihoods, max rel diff 0
+    PASS  ns8_e509-513_E511_n5000_mpicheck_r2t2_j139079126: final map (iteration 3), max |diff| / peak 4.74e-16
+    PASS  ns8_e509-513_E511_n5000_mpicheck_r2t2_j139079126: exposure map (built), max |diff| / peak 0
+    
+
+  Per rank (MPI 2 x 2): 2,500 events each, response 15.6 s each, peak RSS
+  14.1 GB each (serial: 13.9 GB) -- memory adds up per rank.
+
+NOTES
+  First breakdown (serial, 2 threads): the exposure took 59.0 s, of which
+  get_source_visibility (per-pixel livetime/occultation, no IRF) is
+  39.2 s = 66%, the IRF effective area 13.4 s (all of it interpolation),
+  the rest 6.4 s. The response took 27.2 s, 96% in the IRF
+  (differential_effective_area_cm2), occultation 0.1 s. So the exposure
+  is dominated by spacecraft visibility, outside the IRF thread pool.
+  In MPI mode the exposure is integrated inside the interface constructor
+  (collective), so "interface" and "exposure" show the same 36.2 s; the
+  table's "interface x 0.01" is that, not a regression.
+  The 2 x 2 run uses 4 cores against the serial run's 2, so its speedup is
+  not a scaling number; this check is about correctness. Scaling is
+  record 11.
+  Memory: each rank holds its own IRF (~14 GB), so peak memory is
+  ranks x ~14 GB (28.2 GB for 2 ranks).
+
+FILES
+  $COSI_BASE/cosipy_analysis/test_results/logs/mpi_check_139079126.out
+  $COSI_BASE/cosipy_analysis/test_results/runs/ns8_e509-513_E511_n5000_mpicheck_r{1t2,2t2}_j139079126/

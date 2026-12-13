@@ -9,6 +9,17 @@ module load miniforge3/26.5.3-0
 eval "$(conda shell.bash hook)"
 conda activate ~/envs/cosipy
 
+# Open MPI for mpi4py (built against this module).  Loaded by default: once
+# mpi4py is installed, cosipy.image_deconvolution imports it (dataIF_Parallel),
+# and without libmpi that import raises RuntimeError, which cosipy's
+# "except ModuleNotFoundError" does not catch -- every deconvolution import
+# fails (test_results/12).  COSI_LOAD_MPI=0 skips it.
+# mpi4py initializes MPI on import: that works in a batch step (sbatch) and
+# under mpirun, but in an srun step the process died silently (record 12).
+if [ "${COSI_LOAD_MPI:-1}" = "1" ]; then
+    module load openmpi/gcc/64/4.1.6
+fi
+
 export PIP_CACHE_DIR=$COSI_BASE/cache/pip
 export CONDA_PKGS_DIRS=$COSI_BASE/cache/conda
 

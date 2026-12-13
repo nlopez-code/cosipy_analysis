@@ -1,0 +1,10 @@
+srun: job 139079822 queued and waiting for resources
+srun: job 139079822 has been allocated resources
+
+CondaError: Run 'conda init' before 'conda deactivate'
+
+host cpu007 job 139079822
+da7c3e5 Updated names for interfaces
+ M cosipy/interfaces/unbinned_image_data_interface_mono.py
+ M tests/interfaces/test_unbinned_image_data_interface_mono.py
+srun: error: cpu007: task 0: Exited with exit code 1

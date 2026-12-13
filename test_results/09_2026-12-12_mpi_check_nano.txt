@@ -1,0 +1,58 @@
+TEST:     MPI check on nano: mpi4py on a compute node + 2-rank run vs serial
+DATE:     2026-12-12
+STATUS:   FAIL (node memory, not the code) -- MPI itself works; rerun needed
+
+PURPOSE
+  Before the node scaling job (record 10), check that (a) mpi4py 4.1.2,
+  built for Open MPI 4.1.6 (module openmpi/gcc/64/4.1.6), initializes on a
+  compute node both alone (as pytest imports it) and under mpirun, and
+  (b) the new COSI_MPI=1 mode of run_deconvolution.py (events split over
+  ranks with UnbinnedImageDataInterfaceMonoMPI, ParallelImageDeconvolution)
+  agrees with a serial run of the same settings.
+
+SETUP
+  NSIDE 8 (768 pixels), 5,000 events (509-513 keV, >= 1 cm), 3 iterations,
+  no background, occultation on, cache off. 2 IRF threads per process.
+  Steps: mpi4py alone; mpirun -n 2 hello (allreduce); serial 1 x 2;
+  MPI 2 x 2; compare_thread_runs.py.
+
+CODE
+  NicoFork  unbinned-mpi @ da7c3e5 (clean).
+  cosipy_analysis  runDeconvo @ 1918ba7 + uncommitted: method clocks and
+  breakdown fields, COSI_MPI mode, compare script ranks/breakdown tables,
+  pegasus/mpi_check.sbatch, pegasus/node_scaling.sbatch, env.sh
+  COSI_LOAD_MPI, mpi4py==4.1.2 in constraints.
+  Environment: pip install mpi4py==4.1.2 (wheel; loads the module's
+  libmpi at run time).
+
+JOBS
+  139079082  mpi_check  nano, 2 tasks x 2 cpus, 48G, 30 min  node cpu007
+  Elapsed 00:04:28, state OUT_OF_MEMORY, MaxRSS 7.1 GB (of 48G requested)
+
+COMMAND
+  sbatch pegasus/mpi_check.sbatch
+
+RESULT
+  PASS  mpi4py alone: "rank 0 of 1 | Open MPI v4.1.6" (singleton init works
+        on a compute node, so pytest of the MPI tests will not abort)
+  PASS  mpirun -n 2: ranks 0 and 1, allreduce sum 3
+  FAIL  serial 1 x 2: numpy _ArrayMemoryError "Unable to allocate 8.98 GiB"
+        while reading the IRF contents (768, 15, 18, 19, 17, 18)
+  FAIL  MPI 2 x 2: rank 1 killed by signal 9 (OOM) while reading the
+        spacecraft history
+  FAIL  compare: no results to compare
+
+NOTES
+  Cause: the node, not the request. Slurm reported cpu007 with
+  FreeMem=1179 MB of 96,068 MB while IDLE with nothing allocated
+  (cpu004 26.7 GB, cpu005 15.3 GB free, cpu006 down), so a 48G request
+  on nano is not actually backed by free RAM. Earlier nano jobs only ran
+  pytest (< 1 GB). nano is unsuitable for anything that loads the IRF.
+  Open MPI also printed warnings that are harmless for single-node runs:
+  no CUDA (help-mpi-common-cuda), OpenFabrics device mlx5_0 init error,
+  mca_pmix_ext2x not loadable.
+  Next: rerun the same check on the cpu partition (same 2 x 2 cpus, 48G,
+  30 min), where every IRF job so far has run.
+
+FILES
+  $COSI_BASE/cosipy_analysis/test_results/logs/mpi_check_139079082.out
