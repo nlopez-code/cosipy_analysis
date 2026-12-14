@@ -72,6 +72,20 @@ if not os.path.isdir(os.path.join(COSIPY_ROOT, "cosipy")):
 if COSIPY_ROOT not in sys.path:
     sys.path.insert(0, COSIPY_ROOT)
 
+# Re-launch under the cosipy conda env if this interpreter lacks its dependencies
+# (e.g. the shell was left in another env).  COSIPY_PYTHON overrides the path.
+COSIPY_PYTHON = os.environ.get("COSIPY_PYTHON",
+                               os.path.expanduser("~/miniforge3/envs/COSIPy/bin/python"))
+try:
+    import histpy  # noqa: F401  (first non-cosipy dependency cosipy imports)
+except ModuleNotFoundError:
+    if (os.path.exists(COSIPY_PYTHON)
+            and os.path.realpath(sys.executable) != os.path.realpath(COSIPY_PYTHON)):
+        os.execv(COSIPY_PYTHON, [COSIPY_PYTHON, os.path.abspath(__file__), *sys.argv[1:]])
+    raise ModuleNotFoundError(
+        "histpy is missing from this Python; run with the COSIPy conda env "
+        f"(or set COSIPY_PYTHON). Tried: {COSIPY_PYTHON}") from None
+
 RESULTS_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 
 # Default bottom of the colour scale for ``plot`` and ``gif``, in the

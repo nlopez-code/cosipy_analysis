@@ -511,7 +511,7 @@ PLOT_LOG_DECADES = 6         # how far below the peak the colour scale runs
 PLOT_VMIN = 1e-5
 
 # Colormap for every sky map written by this script.
-PLOT_CMAP = "plasma"
+PLOT_CMAP = "magma"
 
 # The cosipy checkout to run against.  cosipy may be pip-installed editable
 # against a different checkout, which a bare `import cosipy` would silently
